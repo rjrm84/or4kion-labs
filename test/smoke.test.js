@@ -173,7 +173,7 @@ test('los 4 bloques del ecosistema están presentes', () => {
     'Suite de simuladores 3D', 'Analítica de datos', 'Plataformas regionales', 'Divulgación y educación']) {
     assert.ok(html.includes(s), 'falta: ' + s);
   }
-  for (const id of ['inicio', 'ecosistema', 'simuladores', 'datos', 'plataformas', 'educacion', 'vision', 'contacto']) {
+  for (const id of ['inicio', 'ecosistema', 'simuladores', 'datos', 'plataformas', 'educacion', 'faja', 'vision', 'contacto']) {
     assert.ok(html.includes('id="' + id + '"'), 'falta ancla #' + id);
   }
 });
@@ -211,7 +211,7 @@ for (const vp of VIEWPORTS) {
     assert.doesNotMatch(text, /fluj[o0]/i);
 
     const hrefs = await page.$$eval('a[href^="http"]', (as) => as.map((a) => a.href));
-    hrefs.filter((h) => h.includes('vacamuertaen3d.com')).forEach((h) => externalLinks.add(h));
+    hrefs.filter((h) => /vacamuertaen3d\.com|fajadelorinocoen3d\./.test(h)).forEach((h) => externalLinks.add(h));
 
     if (vp.full) await page.screenshot({ path: path.join(PREVIEWS, vp.full), fullPage: true });
 

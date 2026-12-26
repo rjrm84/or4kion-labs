@@ -592,3 +592,25 @@ body.menu-open{overflow:hidden}
   .plan-table{max-width:none}
   .plan-table th,.plan-table td{padding:15px 14px}
 }
+
+/* ===== Marca hermana: Faja del Orinoco en 3D ===== */
+.faja{display:grid;gap:28px;padding:28px 22px 0;border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;background:radial-gradient(70% 90% at 100% 100%,rgba(31,111,229,.30),transparent 65%),linear-gradient(180deg,var(--surface),#090D1E)}
+.faja-brand{display:flex;align-items:center;gap:16px;margin-top:16px}
+.faja-brand img{width:64px;height:64px;flex:none}
+.faja-brand h2{margin:0}
+.faja-list{list-style:none;margin:22px 0 26px;padding:0}
+.faja-list li{padding:14px 0;border-top:1px solid var(--border-hairline)}
+.faja-list b{display:block;font-weight:600;color:var(--faja)}
+.faja-list span{color:var(--text-2)}
+.faja-list li>span{display:block}
+.faja-duo{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+@media (min-width:900px){
+  .faja{grid-template-columns:1fr 1fr;gap:32px;padding:40px 40px 0;align-items:end}
+  .faja-body{padding-bottom:40px}
+  .faja-duo{max-width:none}
+}
+@media (min-width:900px) and (max-width:1139px){
+  .nav{gap:0}
+  .nav a{padding-inline:9px;font-size:.88rem}
+  .brand-name span{display:none}
+}
