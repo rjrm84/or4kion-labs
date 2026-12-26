@@ -191,7 +191,7 @@ function initDataPanel() {
 function initReveal() {
   if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
   const targets = Array.from(document.querySelectorAll(
-    '.metrics .metric, .sec .kicker, .sec h2, .sec .sec-lead, .pillar, .sim, .feat-list li, .dash, .plat, .edu-main, .edu-item, .book, .f-card, .vision, .contact-box, .flagship, .research, .mk-teaser, .format, .kit-card, .aud div'
+    '.metrics .metric, .sec .kicker, .sec h2, .sec .sec-lead, .pillar, .sim, .feat-list li, .dash, .plat, .edu-main, .edu-item, .book, .f-card, .vision, .contact-box, .flagship, .research, .mk-teaser, .emp-shot, .plan, .steps li, .faq, .format, .kit-card, .aud div'
   ));
   if (!targets.length) return;
   const io = new IntersectionObserver((entries) => {
@@ -267,7 +267,16 @@ function initMediaKit() {
     .catch(() => { /* se mantiene el texto HTML por defecto */ });
 }
 
+/* ---------- Textos con vencimiento (acceso libre de C4MPUS y DESTIL4R) ---------- */
+function initVencimientos() {
+  document.querySelectorAll('[data-hasta]').forEach((node) => {
+    // El día indicado va incluido, en hora argentina.
+    if (Date.now() > Date.parse(node.dataset.hasta + 'T23:59:59-03:00')) node.textContent = node.dataset.despues;
+  });
+}
+
 function init() {
+  initVencimientos();
   initMenu();
   initSimFilter();
   initDataPanel();
