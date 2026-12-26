@@ -114,27 +114,31 @@
     }
   ],
   "planInstitucional": {
-    "nota": "También hay plan anual y de tres simuladores. Demo gratis de 2 días.",
+    "nota": "Los tres son PETROK4, OILK4 y MAQUIN4; los cuatro suman C4MPUS. DESTIL4R se contrata aparte, al precio de un simulador. También hay plan anual. Demo gratis de 2 días de los cuatro.",
     "filas": [
       {
         "personas": "Hasta 10 personas",
         "unSimulador": "USD 59",
-        "losCuatro": "USD 149"
+        "losCuatro": "USD 149",
+        "losTres": "USD 119"
       },
       {
         "personas": "Hasta 15",
         "unSimulador": "USD 85",
-        "losCuatro": "USD 209"
+        "losCuatro": "USD 209",
+        "losTres": "USD 169"
       },
       {
         "personas": "De 16 a 30",
         "unSimulador": "USD 149",
-        "losCuatro": "USD 369"
+        "losCuatro": "USD 369",
+        "losTres": "USD 299"
       },
       {
         "personas": "Más de 30",
         "unSimulador": "A cotizar",
-        "losCuatro": "A cotizar"
+        "losCuatro": "A cotizar",
+        "losTres": "A cotizar"
       }
     ]
   },
@@ -183,36 +187,6 @@
       "visitas": "Lanzado en diciembre de 2026",
       "alcance": "—",
       "estado": "Verificado al 26/12/2026"
-    },
-    {
-      "id": "x",
-      "canal": "X",
-      "cuenta": "@vacamuertaen3d",
-      "url": "https://x.com/vacamuertaen3d",
-      "seguidores": "A actualizar",
-      "visitas": "A actualizar",
-      "alcance": "A actualizar",
-      "estado": "Sin cifra en el Media Kit del 26/12/2026"
-    },
-    {
-      "id": "linkedin",
-      "canal": "LinkedIn",
-      "cuenta": "Raúl Rodríguez",
-      "url": "https://www.linkedin.com/in/raul-rodriguez-a8b23021",
-      "seguidores": "A actualizar",
-      "visitas": "A actualizar",
-      "alcance": "A actualizar",
-      "estado": "Sin cifra en el Media Kit del 26/12/2026"
-    },
-    {
-      "id": "web",
-      "canal": "Web",
-      "cuenta": "vacamuertaen3d.com",
-      "url": "https://www.vacamuertaen3d.com",
-      "seguidores": "A actualizar",
-      "visitas": "A actualizar",
-      "alcance": "A actualizar",
-      "estado": "Sin cifra en el Media Kit del 26/12/2026"
     }
   ]
 }

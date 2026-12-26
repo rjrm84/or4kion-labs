@@ -30,7 +30,7 @@ function loadChromium() {
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml', '.json': 'application/json',
 };
 
@@ -103,6 +103,8 @@ async function scrollThrough(page) {
 async function checkImages(page) {
   return page.evaluate(async () => {
     const imgs = Array.from(document.images);
+    // Las capturas usan loading=lazy: se fuerza la carga para poder verificarlas todas.
+    imgs.forEach((i) => { i.loading = 'eager'; });
     await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
     return imgs.map((i) => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 }));
   });
@@ -458,7 +460,7 @@ test('mediakit.json tiene las métricas reales al 26/12/2026', () => {
   const raw = fs.readFileSync(path.join(SITE, 'data/mediakit.json'), 'utf8');
   const data = JSON.parse(raw);
   const ids = data.canales.map((c) => c.id).sort();
-  assert.deepEqual(ids, ['instagram', 'linkedin', 'tiktok', 'web', 'whatsapp', 'x', 'youtube']);
+  assert.deepEqual(ids, ['instagram', 'tiktok', 'whatsapp', 'youtube']);
   const ig = data.canales.find((c) => c.id === 'instagram');
   assert.equal(ig.seguidores, '21,2 mil');
   assert.equal(data.instagram30d.seguidores, '21,2 mil');
@@ -611,5 +613,27 @@ test('captura de la sección simuladores con DESTIL4R', async () => {
   assert.ok(box && box.y >= 68, 'DESTIL4R queda tapado por el header: y=' + (box && box.y));
   await page.screenshot({ path: path.join(PREVIEWS, 'destil4r_desktop_1440x900.png') });
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('home comercial: prueba gratis, precios, capturas reales y sin filas vacías en el media kit', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  for (const k of ['petrok4', 'oilk4', 'maquin4', 'c4mpus', 'destil4r']) {
+    assert.ok(html.includes('assets/capturas/' + k + '.webp'), 'falta la captura de ' + k);
+    assert.ok(new RegExp('class="node [^"]*" data-accent="' + k + '"').test(html), 'falta ' + k + ' en el mapa del hero');
+  }
+  assert.ok(html.includes('https://vacamuertaen3d.com/demo/?o=or4kion'));
+  assert.ok(html.includes('https://vacamuertaen3d.com/institucional/'));
+  assert.ok(html.includes('id="empresas"'));
+  const mk = fs.readFileSync(path.join(SITE, 'media-kit/index.html'), 'utf8');
+  assert.ok(!mk.includes('A actualizar'), 'quedaron filas sin datos');
+});
+
+test('los textos de acceso libre cambian solos al vencer', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date('2027-01-10T12:00:00-03:00'));
+  await page.goto(base + '/', { waitUntil: 'load' });
+  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /libre hasta el/i);
   await ctx.close();
 });
