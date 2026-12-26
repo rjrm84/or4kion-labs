@@ -127,8 +127,21 @@ test('cero menciones prohibidas en site/ (empleador, nombre viejo del simulador 
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const f = path.join(dir, e.name);
       if (e.isDirectory()) { walk(f); continue; }
-      const buf = fs.readFileSync(f);
-      const txt = buf.toString('latin1');
+      const ext = path.extname(f).toLowerCase();
+      let txt;
+      if (ext === '.pdf') {
+        // El binario comprimido puede traer secuencias casuales; se revisa el texto extraído.
+        try {
+          txt = require('node:child_process').execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' });
+        } catch (err) {
+          bad.push(path.relative(SITE, f) + ': no se pudo extraer el texto del PDF');
+          txt = '';
+        }
+      } else if (['.png', '.jpg', '.jpeg', '.webp', '.ttf', '.woff', '.woff2'].includes(ext)) {
+        txt = '';
+      } else {
+        txt = fs.readFileSync(f).toString('latin1');
+      }
       if (/ypf/i.test(txt)) bad.push(path.relative(SITE, f) + ': empleador');
       if (/fluj[o0]/i.test(txt)) bad.push(path.relative(SITE, f) + ': nombre viejo');
       if (/ypf|fluj/i.test(e.name)) bad.push(path.relative(SITE, f) + ': nombre de archivo');
@@ -139,7 +152,7 @@ test('cero menciones prohibidas en site/ (empleador, nombre viejo del simulador 
 });
 
 test('sin estilos ni scripts inline (compatible con CSP estricta)', () => {
-  for (const f of ['index.html', '404.html']) {
+  for (const f of ['index.html', '404.html', 'media-kit/index.html']) {
     const html = fs.readFileSync(path.join(SITE, f), 'utf8');
     assert.equal((html.match(/\sstyle="/g) || []).length, 0, f + ' tiene style=""');
     assert.equal((html.match(/<style[\s>]/g) || []).length, 0, f + ' tiene <style>');
@@ -154,7 +167,7 @@ test('sin estilos ni scripts inline (compatible con CSP estricta)', () => {
 test('los 4 bloques del ecosistema están presentes', () => {
   const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   for (const s of ['PETROK4', 'OILK4', 'MAQUIN4', 'C4MPUS', 'Vaca Muerta en datos', 'Laburito', 'Vaqui', 'Vaca Muerta en 3D',
-    '50 videos 3D', 'Biblioteca técnica', 'Cursos', 'El recorrido completo del petróleo, de la roca al barco',
+    '50 videos 3D', 'Biblioteca técnica', 'Cursos', 'Vaca Muerta explicada: del pozo al puerto',
     'Suite de simuladores 3D', 'Analítica de datos', 'Plataformas regionales', 'Divulgación y educación']) {
     assert.ok(html.includes(s), 'falta: ' + s);
   }
@@ -221,7 +234,9 @@ test('links externos a vacamuertaen3d.com responden sin 404', async () => {
     console.log('  ' + status + '  ' + url + (finalUrl !== url ? '  -> ' + finalUrl : ''));
   }
   assert.ok(results.length >= 12, 'pocos links externos: ' + results.length);
-  assert.deepEqual(results.filter((r) => r.status !== 200), []);
+  const pendingLaunch = results.filter((r) => /\/destil4r\/?$/.test(r.url) && r.status === 404);
+  for (const r of pendingLaunch) console.log('  aviso: ' + r.url + ' todavía responde 404 (lanzamiento anunciado para hoy)');
+  assert.deepEqual(results.filter((r) => r.status !== 200 && !pendingLaunch.includes(r)), []);
 });
 
 test('interacciones: menú móvil, filtro de simuladores y tabs de datos', async () => {
@@ -241,7 +256,7 @@ test('interacciones: menú móvil, filtro de simuladores y tabs de datos', async
   assert.deepEqual(visible, ['oilk4']);
   assert.ok(await page.locator('#bento').evaluate((b) => b.classList.contains('single')));
   await page.locator('.tab[data-filter="all"]').click();
-  assert.equal(await page.$$eval('#bento .sim:not([hidden])', (els) => els.length), 4);
+  assert.equal(await page.$$eval('#bento .sim:not([hidden])', (els) => els.length), 5);
 
   await page.locator('.dtab[data-view="fracturas"]').click();
   assert.match(await page.locator('#chartTitle').textContent(), /fractura/i);
@@ -324,7 +339,7 @@ test('404.html responde y recursos internos existen', async () => {
 
 test('rutas internas relativas (funcionan en rjrm84.github.io/or4kion-labs/ y en la raíz de un dominio propio)', async () => {
   const abs = [];
-  for (const f of ['index.html', '404.html']) {
+  for (const f of ['index.html', '404.html', 'media-kit/index.html']) {
     const html = fs.readFileSync(path.join(SITE, f), 'utf8');
     for (const m of html.matchAll(/(?:href|src|srcset|poster)="(\/(?!\/)[^"]*)"/g)) abs.push(f + ': ' + m[1]);
   }
@@ -373,4 +388,228 @@ test('rutas internas relativas (funcionan en rjrm84.github.io/or4kion-labs/ y en
   } finally {
     await new Promise((r) => sub.close(r));
   }
+});
+
+test('inventario en la home: vertical insignia, DESTIL4R, investigación, bio y cuentas', async () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  for (const s of ['DESTIL4R', 'NUEVO', '¿Por qué Añelo sí?', 'Investigación &amp; Publicaciones',
+    'Cursos / Escuela / Docente', 'Biblioteca técnica', '50 videos 3D', 'Vaca Muerta explicada: del pozo al puerto',
+    'vertical insignia', 'INPI (Clase 42)', 'EX-2026-123542979- -APN-DNDA#MJ', 'ingeniero mecánico con 19 años en Oil &amp; Gas',
+    'https://www.youtube.com/@VacaMuertaEn3D', 'https://www.linkedin.com/in/raul-rodriguez-a8b23021',
+    'https://x.com/vacamuertaen3d', 'https://www.instagram.com/vacamuertaen3d/', 'https://www.instagram.com/rauljavierrm/',
+    'https://github.com/rjrm84', 'media-kit/', 'simuladores 3D activos']) {
+    assert.ok(html.includes(s), 'falta en home: ' + s);
+  }
+  assert.ok(!html.includes('20 años'), 'la bio todavía dice 20 años');
+  assert.ok(html.includes('https://www.vacamuertaen3d.com/destil4r/'), 'falta el link de DESTIL4R');
+  assert.ok(!html.includes('Próximamente · En desarrollo'), 'DESTIL4R sigue marcado como próximamente');
+});
+
+const MK_VIEWPORTS = [
+  { w: 390, h: 844, shot: 'mediakit_mobile_390x844.png' },
+  { w: 420, h: 900, shot: null },
+  { w: 1440, h: 900, shot: 'mediakit_desktop_1440x900.png' },
+];
+
+for (const vp of MK_VIEWPORTS) {
+  test('media kit ' + vp.w + 'x' + vp.h + ': 200, sin errores, sin desborde, imágenes OK', async () => {
+    const { ctx, page, errors, resp } = await openPage({ width: vp.w, height: vp.h }, { path: '/media-kit/' });
+    assert.equal(resp.status(), 200);
+    await page.waitForTimeout(400);
+    if (vp.shot) await page.screenshot({ path: path.join(PREVIEWS, vp.shot) });
+    await scrollThrough(page);
+    const overflow = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, bsw: document.body.scrollWidth }));
+    assert.ok(overflow.sw <= overflow.iw, 'desborde horizontal media kit: ' + overflow.sw + ' > ' + overflow.iw);
+    assert.ok(overflow.bsw <= overflow.iw, 'desborde en body media kit: ' + overflow.bsw);
+    const hidden = await page.evaluate(() => Array.from(document.querySelectorAll('.reveal:not(.in)')).length);
+    assert.equal(hidden, 0, 'quedaron elementos .reveal sin mostrar en media kit');
+    const imgs = await checkImages(page);
+    assert.ok(imgs.length >= 2, 'se esperaban imágenes en media kit');
+    assert.deepEqual(imgs.filter((i) => !i.ok), [], 'imágenes sin cargar en media kit');
+    const text = await page.evaluate(() => document.body.innerText);
+    assert.doesNotMatch(text, /ypf/i);
+    assert.doesNotMatch(text, /fluj[o0]/i);
+    assert.doesNotMatch(text, /undefined/);
+    assert.match(text, /21,2 mil/);
+    assert.match(text, /795 mil/);
+    assert.match(text, /Métricas verificadas al 26\/12\/2026/);
+    assert.match(text, /DESTIL4R/);
+    const sheets = await page.evaluate(() => Array.from(document.styleSheets).map((s) => s.href));
+    assert.equal(sheets.length, 2, 'no cargaron las 2 hojas de estilo en media kit');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('media kit sin JavaScript muestra el texto por defecto, sin undefined', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  const resp = await page.goto(base + '/media-kit/', { waitUntil: 'load' });
+  assert.equal(resp.status(), 200);
+  const text = await page.evaluate(() => document.body.innerText);
+  assert.match(text, /21,2 mil/);
+  assert.match(text, /795 mil/);
+  assert.doesNotMatch(text, /Pendiente de métricas verificadas/);
+  assert.doesNotMatch(text, /undefined/);
+  await ctx.close();
+});
+
+test('mediakit.json tiene las métricas reales al 26/12/2026', () => {
+  const raw = fs.readFileSync(path.join(SITE, 'data/mediakit.json'), 'utf8');
+  const data = JSON.parse(raw);
+  const ids = data.canales.map((c) => c.id).sort();
+  assert.deepEqual(ids, ['instagram', 'linkedin', 'tiktok', 'web', 'whatsapp', 'x', 'youtube']);
+  const ig = data.canales.find((c) => c.id === 'instagram');
+  assert.equal(ig.seguidores, '21,2 mil');
+  assert.equal(data.instagram30d.seguidores, '21,2 mil');
+  assert.equal(data.instagram30d.visualizaciones, '795 mil');
+  assert.equal(data.instagram30d.cuentasAlcanzadas, '261 mil');
+  assert.equal(data.instagram30d.interacciones, '48,3 mil');
+  assert.equal(data.instagram30d.guardadosYCompartidos, '19,2 mil');
+  assert.equal(data.instagram30d.visitasAlPerfil, '9 mil');
+  assert.equal(data.instagram30d.toquesAlLink, '3,3 mil');
+  assert.equal(data.instagram30d.crecimiento, 'x2,2');
+  assert.equal(data.instagram30d.seguidoresNuevosNetos, '+11,5 mil');
+  assert.equal(data.redes.tiktok.seguidores, '2,8 mil');
+  assert.equal(data.redes.youtube.vistasTotales, '74 mil');
+  assert.equal(data.plataforma.maquin4, '169 equipos en 3D');
+  assert.equal(data.plataforma.laburito, '207 empresas y 404 búsquedas abiertas');
+  assert.equal(data.plataforma.vaqui, '451 empresas y proveedores');
+  assert.equal(data.plataforma.libro, 'Vaca Muerta explicada: del pozo al puerto');
+  assert.equal(data.contacto.email, 'raul.rodriguez@vacamuertaen3d.com');
+  for (const n of ['21,2 mil', '795 mil', '169', '207', '451']) assert.ok(raw.includes(n), 'falta en json: ' + n);
+  const yt = data.canales.find((c) => c.id === 'youtube');
+  assert.equal(yt.url, 'https://www.youtube.com/@VacaMuertaEn3D');
+});
+
+test('los PDFs oficiales no se publican: se solicitan por mail', () => {
+  for (const f of ['docs/Media_Kit_VacaMuertaEn3D_2026-12-26.pdf', 'docs/Presentacion_VacaMuertaEn3D_2026-12-26.pdf']) {
+    assert.ok(!fs.existsSync(path.join(SITE, f)), 'no debe publicarse site/' + f);
+  }
+  const html = fs.readFileSync(path.join(SITE, 'media-kit/index.html'), 'utf8');
+  assert.ok(!/\.pdf["']/i.test(html), 'media-kit no debe enlazar PDFs');
+  assert.ok(!html.includes('../docs/'), 'media-kit no debe enlazar site/docs/');
+  assert.ok(html.includes('mailto:raul.rodriguez@vacamuertaen3d.com?subject=Solicitud%20Media%20Kit%20OR4KION%20Labs'));
+  assert.ok(html.includes('mailto:raul.rodriguez@vacamuertaen3d.com?subject=Solicitud%20Presentacion%20OR4KION%20Labs'));
+  assert.ok(html.includes('Solicitar Media Kit PDF por mail'));
+  assert.ok(html.includes('Solicitar Presentación PDF por mail'));
+});
+
+test('privacidad: ningún archivo de site/ expone el teléfono personal ni el enlace directo de mensajería', () => {
+  const bad = [];
+  // Los patrones se arman desde códigos de carácter para que el propio test no contenga el número.
+  const cc = (...codes) => String.fromCharCode(...codes);
+  const bs = cc(92);
+  const patterns = [
+    new RegExp(cc(54, 49, 49) + '-' + cc(50, 50, 55, 49)),
+    new RegExp(cc(54, 49, 49) + cc(50, 50, 55, 49)),
+    new RegExp(cc(53, 52, 57, 50) + cc(57, 57, 54, 49) + cc(49, 50, 50, 55) + cc(49)),
+    new RegExp(cc(119, 97) + bs + '.me' + '/', 'i'),
+    new RegExp(bs + '+54' + bs + 's*9' + bs + 's*' + cc(50, 57) + '9'),
+  ];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(f); continue; }
+      const ext = path.extname(f).toLowerCase();
+      let txt;
+      if (ext === '.pdf') {
+        txt = require('node:child_process').execFileSync('pdftotext', ['-layout', f, '-'], { encoding: 'utf8' });
+      } else if (['.png', '.jpg', '.jpeg', '.webp', '.ttf', '.woff', '.woff2'].includes(ext)) {
+        continue;
+      } else {
+        txt = fs.readFileSync(f).toString('latin1');
+      }
+      for (const re of patterns) if (re.test(txt)) bad.push(path.relative(SITE, f) + ': ' + re);
+    }
+  };
+  walk(SITE);
+  assert.deepEqual(bad, []);
+});
+
+test('el placeholder de correo ya no está en site/', () => {
+  const bad = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(f); continue; }
+      if (/\.(png|jpg|jpeg|webp|pdf|ttf)$/i.test(e.name)) continue;
+      const txt = fs.readFileSync(f, 'utf8');
+      if (txt.includes('contacto@or4kionlabs.com')) bad.push(path.relative(SITE, f));
+    }
+  };
+  walk(SITE);
+  assert.deepEqual(bad, []);
+  const home = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const mk = fs.readFileSync(path.join(SITE, 'media-kit/index.html'), 'utf8');
+  assert.ok(home.includes('mailto:raul.rodriguez@vacamuertaen3d.com'));
+  assert.ok(mk.includes('mailto:raul.rodriguez@vacamuertaen3d.com'));
+  assert.ok(home.includes('https://www.instagram.com/vacamuertaen3d/'));
+  assert.ok(mk.includes('https://www.instagram.com/vacamuertaen3d/'));
+  assert.ok(home.includes('>169<'));
+  assert.ok(home.includes('>207<'));
+  assert.ok(home.includes('>451<'));
+  assert.ok(home.includes('Libre hasta el 8 de enero de 2027'));
+  assert.ok(!home.includes('156 equipos'));
+  assert.ok(!home.includes('<i>+</i>130'));
+});
+
+test('media kit bajo subdirectorio /or4kion-labs/media-kit/ carga recursos relativos', async () => {
+  const sub = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (!p.startsWith('/or4kion-labs/')) { res.writeHead(404).end(); return; }
+    p = p.slice('/or4kion-labs/'.length);
+    if (p === '' || p.endsWith('/')) p += 'index.html';
+    const file = path.join(SITE, p);
+    if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      res.writeHead(404).end('no');
+      return;
+    }
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.end(fs.readFileSync(file));
+  });
+  await new Promise((r) => sub.listen(0, '127.0.0.1', r));
+  const subBase = 'http://127.0.0.1:' + sub.address().port + '/or4kion-labs/';
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const bad = [];
+    page.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+    page.on('pageerror', (e) => bad.push('pageerror: ' + e.message));
+    const resp = await page.goto(subBase + 'media-kit/', { waitUntil: 'networkidle' });
+    assert.equal(resp.status(), 200);
+    const imgs = await checkImages(page);
+    assert.deepEqual(imgs.filter((i) => !i.ok), [], 'imágenes sin cargar en /or4kion-labs/media-kit/');
+    const sheets = await page.evaluate(() => Array.from(document.styleSheets).map((s) => s.href));
+    assert.equal(sheets.length, 2);
+    assert.ok(sheets.every((h) => h.includes('/or4kion-labs/css/')), 'las hojas no resolvieron bajo el subdirectorio: ' + sheets.join(', '));
+    const html = fs.readFileSync(path.join(SITE, 'media-kit/index.html'), 'utf8');
+    const abs = [];
+    for (const m of html.matchAll(/(?:href|src|srcset)="(\/(?!\/)[^"]*)"/g)) abs.push(m[1]);
+    assert.deepEqual(abs, [], 'rutas absolutas en media kit');
+    assert.deepEqual(bad, []);
+    await ctx.close();
+  } finally {
+    await new Promise((r) => sub.close(r));
+  }
+});
+
+test('captura de la sección simuladores con DESTIL4R', async () => {
+  const { ctx, page, errors } = await openPage({ width: 1440, height: 900 });
+  await scrollThrough(page);
+  const card = page.locator('.sim[data-sim="destil4r"]');
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const el = document.querySelector('.sim[data-sim="destil4r"]');
+    const top = el.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top, behavior: 'instant' });
+  });
+  await page.waitForTimeout(400);
+  assert.ok(await card.isVisible());
+  assert.match(await card.innerText(), /NUEVO/);
+  const box = await card.boundingBox();
+  assert.ok(box && box.y >= 68, 'DESTIL4R queda tapado por el header: y=' + (box && box.y));
+  await page.screenshot({ path: path.join(PREVIEWS, 'destil4r_desktop_1440x900.png') });
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });

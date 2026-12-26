@@ -1,0 +1,218 @@
+{
+  "version": 2,
+  "fecha": "2026-12-26",
+  "estado": "Métricas verificadas al 26/12/2026",
+  "nota": "Cifras tomadas del Media Kit y de la Presentación de Vaca Muerta en 3D del 26/12/2026. No se publican cifras estimadas.",
+  "bio": "Raúl Rodríguez, ingeniero mecánico con 19 años en Oil & Gas",
+  "contacto": {
+    "email": "raul.rodriguez@vacamuertaen3d.com",
+    "instagram": "@vacamuertaen3d",
+    "instagramMensajeDirecto": "https://www.instagram.com/vacamuertaen3d/",
+    "linkedin": "https://www.linkedin.com/in/raul-rodriguez-a8b23021"
+  },
+  "instagram30d": {
+    "periodo": "27/11–26/12/2026",
+    "seguidores": "21,2 mil",
+    "crecimiento": "x2,2",
+    "seguidoresNuevosNetos": "+11,5 mil",
+    "seguidoresInicio": "9,7 mil",
+    "visualizaciones": "795 mil",
+    "cuentasAlcanzadas": "261 mil",
+    "interacciones": "48,3 mil",
+    "guardadosYCompartidos": "19,2 mil",
+    "visitasAlPerfil": "9 mil",
+    "toquesAlLink": "3,3 mil",
+    "reelMasVisto": "superó las 120 mil visualizaciones",
+    "noSeguidores": "3 de cada 4 visualizaciones vienen de gente que todavía no la sigue"
+  },
+  "redes": {
+    "instagram": {
+      "seguidores": "21,2 mil"
+    },
+    "tiktok": {
+      "seguidores": "2,8 mil",
+      "meGusta": "14,1 mil",
+      "videos": "205"
+    },
+    "youtube": {
+      "vistasTotales": "74 mil",
+      "videos": "198",
+      "suscriptores": "118"
+    },
+    "whatsapp": {
+      "estado": "Nuevo",
+      "detalle": "lanzado en diciembre de 2026"
+    }
+  },
+  "audienciaInstagram": {
+    "edad": "56 % entre 35 y 54 años (77 % entre 25 y 54)",
+    "genero": "78 % hombres / 22 % mujeres",
+    "pais": "87 % Argentina",
+    "cuencaNeuquina": "1 de cada 5 vive en la Cuenca Neuquina",
+    "ciudades": {
+      "Neuquén": "7,9 %",
+      "Rincón de los Sauces": "2,4 %",
+      "Añelo": "2,3 %",
+      "Cipolletti": "1,8 %",
+      "Plottier": "1,7 %"
+    }
+  },
+  "plataforma": {
+    "maquin4": "169 equipos en 3D",
+    "laburito": "207 empresas y 404 búsquedas abiertas",
+    "vaqui": "451 empresas y proveedores",
+    "c4mpus": "Libre hasta el 8 de enero de 2027",
+    "libro": "Vaca Muerta explicada: del pozo al puerto",
+    "destil4r": "5.º simulador activo · NUEVO",
+    "destil4rUrl": "https://www.vacamuertaen3d.com/destil4r/"
+  },
+  "tarifario": [
+    {
+      "servicio": "Reel patrocinado",
+      "incluye": "Un reel en la cuenta con la marca, más 3 historias",
+      "desde": "USD 500"
+    },
+    {
+      "servicio": "Carrusel patrocinado",
+      "incluye": "Un carrusel educativo con la marca",
+      "desde": "USD 250"
+    },
+    {
+      "servicio": "Paquete mensual",
+      "incluye": "2 reels, 1 carrusel y 6 historias",
+      "desde": "USD 1.200"
+    },
+    {
+      "servicio": "Animación 3D a pedido",
+      "incluye": "Video de 30 a 60 s para sus redes o capacitación, según complejidad",
+      "desde": "USD 800"
+    },
+    {
+      "servicio": "Sponsor de Laburito o de la Escuela",
+      "incluye": "La marca presente en la herramienta durante un mes, con un reel y 3 historias. Solo la presencia en Laburito, sin reel: USD 300 por mes",
+      "desde": "USD 500 / mes"
+    },
+    {
+      "servicio": "Pymes y comercios de la zona",
+      "incluye": "Plan Local: ficha destacada, una historia por mes y mención en la newsletter (primer mes USD 30). Solo la ficha destacada en Vaqui: USD 20 por mes. Una búsqueda destacada en Laburito: USD 25 por 30 días",
+      "desde": "USD 50 / mes"
+    },
+    {
+      "servicio": "Charla o taller",
+      "incluye": "1 a 2 horas, presencial u online, con los simuladores",
+      "desde": "USD 300"
+    },
+    {
+      "servicio": "Plan Institucional",
+      "incluye": "Los simuladores para toda la clase con un link, panel docente y certificado con la institución. Un simulador, hasta 10 personas: USD 59. Los cuatro: USD 149. Hay escalas para 15 y 30 personas y precio anual. Demo gratis de 2 días",
+      "desde": "USD 59 / mes"
+    },
+    {
+      "servicio": "OILK4 y MAQUIN4 para empresas",
+      "incluye": "Capacitación del equipo con su propio ducto o sus equipos, piloto de 90 días con seguimiento. El modelado del ducto real se cotiza aparte",
+      "desde": "A cotizar"
+    }
+  ],
+  "planInstitucional": {
+    "nota": "También hay plan anual y de tres simuladores. Demo gratis de 2 días.",
+    "filas": [
+      {
+        "personas": "Hasta 10 personas",
+        "unSimulador": "USD 59",
+        "losCuatro": "USD 149"
+      },
+      {
+        "personas": "Hasta 15",
+        "unSimulador": "USD 85",
+        "losCuatro": "USD 209"
+      },
+      {
+        "personas": "De 16 a 30",
+        "unSimulador": "USD 149",
+        "losCuatro": "USD 369"
+      },
+      {
+        "personas": "Más de 30",
+        "unSimulador": "A cotizar",
+        "losCuatro": "A cotizar"
+      }
+    ]
+  },
+  "descargas": {
+    "mediaKit": "mailto:raul.rodriguez@vacamuertaen3d.com?subject=Solicitud%20Media%20Kit%20OR4KION%20Labs",
+    "presentacion": "mailto:raul.rodriguez@vacamuertaen3d.com?subject=Solicitud%20Presentacion%20OR4KION%20Labs",
+    "modalidad": "A pedido por mail"
+  },
+  "canales": [
+    {
+      "id": "instagram",
+      "canal": "Instagram",
+      "cuenta": "@vacamuertaen3d",
+      "url": "https://www.instagram.com/vacamuertaen3d/",
+      "seguidores": "21,2 mil",
+      "visitas": "9 mil visitas al perfil",
+      "alcance": "261 mil cuentas alcanzadas",
+      "estado": "Verificado al 26/12/2026"
+    },
+    {
+      "id": "tiktok",
+      "canal": "TikTok",
+      "cuenta": "TikTok",
+      "url": "",
+      "seguidores": "2,8 mil",
+      "visitas": "14,1 mil me gusta",
+      "alcance": "205 videos",
+      "estado": "Verificado al 26/12/2026"
+    },
+    {
+      "id": "youtube",
+      "canal": "YouTube",
+      "cuenta": "Vaca Muerta en 3D",
+      "url": "https://www.youtube.com/@VacaMuertaEn3D",
+      "seguidores": "118 suscriptores",
+      "visitas": "74 mil vistas totales",
+      "alcance": "198 videos",
+      "estado": "Verificado al 26/12/2026"
+    },
+    {
+      "id": "whatsapp",
+      "canal": "Canal de WhatsApp",
+      "cuenta": "Canal de WhatsApp",
+      "url": "",
+      "seguidores": "Nuevo",
+      "visitas": "Lanzado en diciembre de 2026",
+      "alcance": "—",
+      "estado": "Verificado al 26/12/2026"
+    },
+    {
+      "id": "x",
+      "canal": "X",
+      "cuenta": "@vacamuertaen3d",
+      "url": "https://x.com/vacamuertaen3d",
+      "seguidores": "A actualizar",
+      "visitas": "A actualizar",
+      "alcance": "A actualizar",
+      "estado": "Sin cifra en el Media Kit del 26/12/2026"
+    },
+    {
+      "id": "linkedin",
+      "canal": "LinkedIn",
+      "cuenta": "Raúl Rodríguez",
+      "url": "https://www.linkedin.com/in/raul-rodriguez-a8b23021",
+      "seguidores": "A actualizar",
+      "visitas": "A actualizar",
+      "alcance": "A actualizar",
+      "estado": "Sin cifra en el Media Kit del 26/12/2026"
+    },
+    {
+      "id": "web",
+      "canal": "Web",
+      "cuenta": "vacamuertaen3d.com",
+      "url": "https://www.vacamuertaen3d.com",
+      "seguidores": "A actualizar",
+      "visitas": "A actualizar",
+      "alcance": "A actualizar",
+      "estado": "Sin cifra en el Media Kit del 26/12/2026"
+    }
+  ]
+}

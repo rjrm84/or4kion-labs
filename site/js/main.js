@@ -191,7 +191,7 @@ function initDataPanel() {
 function initReveal() {
   if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
   const targets = Array.from(document.querySelectorAll(
-    '.metrics .metric, .sec .kicker, .sec h2, .sec .sec-lead, .pillar, .sim, .feat-list li, .dash, .plat, .edu-main, .edu-item, .book, .f-card, .vision, .contact-box'
+    '.metrics .metric, .sec .kicker, .sec h2, .sec .sec-lead, .pillar, .sim, .feat-list li, .dash, .plat, .edu-main, .edu-item, .book, .f-card, .vision, .contact-box, .flagship, .research, .mk-teaser, .format, .kit-card, .aud div'
   ));
   if (!targets.length) return;
   const io = new IntersectionObserver((entries) => {
@@ -237,12 +237,43 @@ function initActiveNav() {
   map.forEach((_, sec) => io.observe(sec));
 }
 
+
+/* ---------- Media Kit: métricas desde data/mediakit.json (sin inventar cifras) ---------- */
+function safeText(value, fallback) {
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+function initMediaKit() {
+  const rows = document.getElementById('mkRows');
+  if (!rows) return;
+  const url = new URL('../data/mediakit.json', window.location.href);
+  fetch(url, { headers: { accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !Array.isArray(data.canales)) return;
+      const estado = document.getElementById('mkEstado');
+      if (estado) estado.textContent = safeText(data.estado, 'Pendiente de métricas verificadas');
+      const byId = new Map(data.canales.map((c) => [c && c.id, c]));
+      document.querySelectorAll('[data-channel]').forEach((node) => {
+        const c = byId.get(node.getAttribute('data-channel'));
+        if (!c) return;
+        node.querySelectorAll('[data-field]').forEach((cell) => {
+          const field = cell.getAttribute('data-field');
+          const fallback = field === 'estado' ? 'Pendiente de métricas verificadas' : 'A actualizar';
+          cell.textContent = safeText(c[field], fallback);
+        });
+      });
+    })
+    .catch(() => { /* se mantiene el texto HTML por defecto */ });
+}
+
 function init() {
   initMenu();
   initSimFilter();
   initDataPanel();
   initReveal();
   initActiveNav();
+  initMediaKit();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
