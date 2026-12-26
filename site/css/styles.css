@@ -611,6 +611,6 @@ body.menu-open{overflow:hidden}
 }
 @media (min-width:900px) and (max-width:1139px){
   .nav{gap:0}
-  .nav a{padding-inline:9px;font-size:.88rem}
+  .nav a{padding-inline:6px;font-size:.84rem}
   .brand-name span{display:none}
 }
