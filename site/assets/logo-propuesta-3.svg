@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t3">
+  <title id="t3">OR4KION Labs — Propuesta 3: Constelación / Prisma OR4KION</title>
+  <defs>
+    <radialGradient id="p3-bg" cx=".5" cy=".45" r=".75">
+      <stop offset="0" stop-color="#16123A"/>
+      <stop offset=".6" stop-color="#090D1E"/>
+      <stop offset="1" stop-color="#050711"/>
+    </radialGradient>
+    <radialGradient id="p3-aura" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#A855F7" stop-opacity=".45"/>
+      <stop offset=".5" stop-color="#22D3EE" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p3-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CFFAFE"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="p3-left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="p3-right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="p3-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67E8F9"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <filter id="p3-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#p3-bg)"/>
+  <rect x="1.5" y="1.5" width="253" height="253" rx="54.5" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="3"/>
+  <circle cx="128" cy="128" r="112" fill="url(#p3-aura)"/>
+
+  <!-- constelación: nodos exteriores conectados -->
+  <g stroke="url(#p3-edge)" stroke-opacity=".55" stroke-width="1.6" fill="none">
+    <path d="M128 22 L222 70 L222 186 L128 234 L34 186 L34 70 Z"/>
+    <path d="M128 22 L128 64 M222 70 L186 90 M222 186 L186 166 M128 234 L128 192 M34 186 L70 166 M34 70 L70 90"/>
+  </g>
+  <g filter="url(#p3-glow)">
+    <circle cx="128" cy="22" r="5" fill="#22D3EE"/>
+    <circle cx="222" cy="70" r="5" fill="#67E8F9"/>
+    <circle cx="222" cy="186" r="5" fill="#A855F7"/>
+    <circle cx="128" cy="234" r="5" fill="#C084FC"/>
+    <circle cx="34" cy="186" r="5" fill="#7C3AED"/>
+    <circle cx="34" cy="70" r="5" fill="#22D3EE"/>
+  </g>
+  <!-- destello solar en un nodo -->
+  <circle cx="222" cy="70" r="10" fill="none" stroke="#FF5E1A" stroke-width="2" stroke-opacity=".9"/>
+
+  <!-- prisma / octaedro 3D -->
+  <g filter="url(#p3-glow)" stroke="#E0FBFF" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round">
+    <polygon points="128,60 186,94 128,128 70,94" fill="url(#p3-top)"/>
+    <polygon points="70,94 128,128 128,196 70,162" fill="url(#p3-left)"/>
+    <polygon points="186,94 128,128 128,196 186,162" fill="url(#p3-right)"/>
+  </g>
+  <!-- 4 negativo sugerido por aristas internas -->
+  <path d="M128 60 V196 M70 94 L186 162 M186 94 L70 162" stroke="#050711" stroke-opacity=".0"/>
+  <path d="M104 112 L128 96 L128 146 L98 146" fill="none" stroke="#F8FEFF" stroke-opacity=".95" stroke-width="5" stroke-linejoin="miter"/>
+  <path d="M140 100 V160" fill="none" stroke="#F8FEFF" stroke-opacity=".95" stroke-width="5"/>
+</svg>

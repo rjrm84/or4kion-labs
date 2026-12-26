@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OR4KION Labs · Simulación 3D e inteligencia aplicada a la ingeniería energética</title>
+<meta name="description" content="OR4KION Labs: tecnología, simulación 3D e inteligencia aplicada a la ingeniería energética e industrial. Simuladores PETROK4, OILK4, MAQUIN4 y C4MPUS, datos públicos y plataformas regionales. Desde Neuquén, Patagonia.">
+<meta name="theme-color" content="#050711">
+<link rel="icon" href="assets/or4kion-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-md);line-height:var(--lh-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:12px}
+.wrap{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+
+.hdr{position:sticky;top:0;z-index:var(--z-header);background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--border-hairline)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:36px;height:36px;border-radius:9px}
+.brand-name{font-weight:650;letter-spacing:.02em;font-size:1.02rem;white-space:nowrap}
+.brand-name span{color:var(--text-3);font-weight:500;margin-left:6px;letter-spacing:.12em;font-size:.78rem}
+.nav{display:none;gap:4px}
+.nav a{padding:8px 12px;border-radius:8px;color:var(--text-2);font-size:.92rem;transition:color var(--dur-fast),background var(--dur-fast)}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.btn.hdr-cta{display:none}
+.menu-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer}
+.menu-btn span{display:block;width:18px;height:1.5px;background:var(--text);position:relative}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0;width:18px;height:1.5px;background:var(--text)}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.mnav{display:none;border-top:1px solid var(--border-hairline);padding:12px var(--gutter) 20px;background:var(--bg-elev)}
+.mnav.open{display:grid;gap:4px}
+.mnav a{padding:14px 4px;border-bottom:1px solid var(--border-hairline);color:var(--text-2);font-size:1.05rem}
+.mnav .btn{margin-top:12px;border-bottom:0}
+.mnav a.btn-primary{color:var(--text-inverse)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:var(--r-pill);font-weight:600;font-size:.98rem;border:1px solid transparent;transition:transform var(--dur-fast) var(--ease),background var(--dur),border-color var(--dur),box-shadow var(--dur);white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--text);color:var(--text-inverse)}
+.btn-primary:hover{background:#fff;box-shadow:0 10px 30px -12px rgba(255,255,255,.35)}
+.btn-ghost{border-color:var(--border-strong);color:var(--text);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.06)}
+.btn-sm{min-height:40px;padding:0 16px;font-size:.9rem}
+.arrow{transition:transform var(--dur) var(--ease)}
+.btn:hover .arrow,.link:hover .arrow{transform:translateX(3px)}
+.link{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem;color:var(--text);min-height:44px}
+.link .arrow{color:var(--accent,var(--brand))}
+
+.hero{position:relative;padding:48px 0 40px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(55% 50% at 82% 8%, rgba(34,211,238,.16), transparent 70%),
+  radial-gradient(45% 45% at 95% 60%, rgba(124,58,237,.20), transparent 70%),
+  radial-gradient(40% 40% at 0% 95%, rgba(124,58,237,.10), transparent 70%)}
+.hero .stars{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%, rgba(224,242,254,.9), transparent 60%),
+    radial-gradient(1px 1px at 28% 68%, rgba(224,242,254,.6), transparent 60%),
+    radial-gradient(1.6px 1.6px at 46% 14%, rgba(165,243,252,.8), transparent 60%),
+    radial-gradient(1px 1px at 62% 80%, rgba(224,242,254,.5), transparent 60%),
+    radial-gradient(1.3px 1.3px at 74% 30%, rgba(196,181,253,.8), transparent 60%),
+    radial-gradient(1px 1px at 88% 62%, rgba(224,242,254,.7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 8% 84%, rgba(196,181,253,.6), transparent 60%),
+    radial-gradient(1px 1px at 54% 46%, rgba(224,242,254,.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 94% 18%, rgba(224,242,254,.8), transparent 60%),
+    radial-gradient(1px 1px at 36% 36%, rgba(224,242,254,.5), transparent 60%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:radial-gradient(70% 60% at 50% 30%,#000 20%,transparent 100%);-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 20%,transparent 100%)}
+.hero-grid{display:grid;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-2);padding:7px 12px 7px 10px;border:1px solid var(--border);border-radius:var(--r-pill);background:rgba(255,255,255,.025)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+h1{margin:22px 0 0;font-size:var(--fs-display);line-height:var(--lh-tight);letter-spacing:var(--tracking-tight);font-weight:600;text-wrap:balance}
+h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,#F3F6FB 0%,#22D3EE 70%,#A855F7 120%);-webkit-background-clip:text;background-clip:text}
+.lead{margin:20px 0 0;font-size:clamp(1.05rem,.98rem + .35vw,1.25rem);color:var(--text-2);max-width:36em;text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.cta-row .btn{flex:1 1 200px}
+.origin{margin:22px 0 0;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase}
+
+.eco{position:relative;border:1px solid var(--border);border-radius:var(--r-xl);background:linear-gradient(180deg,rgba(13,18,40,.9),rgba(7,10,24,.9));box-shadow:var(--shadow-card);padding:16px;overflow:hidden}
+.eco-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);padding:2px 4px 10px}
+.eco-top b{color:var(--text-2);font-weight:500}
+.eco-map{position:relative;aspect-ratio:1/1;max-width:440px;margin-inline:auto}
+.eco-map svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28%;aspect-ratio:1;border-radius:24%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#151A45,#050711);border:1px solid rgba(34,211,238,.28);box-shadow:0 0 60px -10px rgba(34,211,238,.35)}
+.core img{width:74%;height:74%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 9px;border-radius:14px;background:rgba(11,18,32,.94);border:1px solid var(--border-strong);box-shadow:0 10px 30px -18px #000;white-space:nowrap}
+.node img{width:34px;height:34px;border-radius:9px;object-fit:contain}
+.node b{display:block;font-size:.86rem;font-weight:650;letter-spacing:.02em;line-height:1.1}
+.node small{display:block;font-size:.7rem;color:var(--text-3);line-height:1.2;margin-top:2px}
+.node .bar{position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--accent)}
+.n-tl{left:24%;top:17%}.n-tr{left:76%;top:17%}.n-bl{left:24%;top:83%}.n-br{left:76%;top:83%}
+.eco-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.eco-foot div{border:1px solid var(--border);border-radius:12px;padding:10px;background:rgba(255,255,255,.02);min-width:0}
+.eco-foot b{display:block;font-size:.78rem;font-weight:600;line-height:1.25}
+.eco-foot small{display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.1em;color:var(--text-3);text-transform:uppercase;margin-bottom:3px}
+
+.metrics{border-block:1px solid var(--border-hairline);background:var(--bg-elev)}
+.metrics-grid{display:grid;grid-template-columns:repeat(2,1fr)}
+.metric{padding:26px 4px;border-bottom:1px solid var(--border-hairline)}
+.metric:nth-child(odd){padding-right:16px;border-right:1px solid var(--border-hairline)}
+.metric:nth-child(even){padding-left:20px}
+.metric:nth-child(n+3){border-bottom:0}
+.metric b{display:block;font-size:clamp(2.1rem,1.6rem + 1.8vw,3rem);font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.metric b i{font-style:normal;color:var(--brand)}
+.metric span{display:block;margin-top:10px;color:var(--text-2);font-size:.92rem;line-height:1.4}
+
+section.sec{padding-block:var(--section-y)}
+.sec-alt{background:var(--bg-elev);border-block:1px solid var(--border-hairline)}
+.kicker{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:.74rem;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--text-2)}
+.kicker .num{color:var(--brand)}
+.kicker::after{content:"";height:1px;flex:0 0 48px;background:linear-gradient(90deg,var(--border-strong),transparent)}
+h2{margin:18px 0 0;font-size:var(--fs-h2);line-height:1.1;letter-spacing:-.03em;font-weight:600;text-wrap:balance;max-width:20em}
+.sec-lead{margin:18px 0 0;color:var(--text-2);font-size:var(--fs-lg);max-width:38em;text-wrap:pretty}
+.sec-head{margin-bottom:36px}
+
+.pillars{display:grid;gap:10px;margin-top:36px}
+.pillar{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);transition:border-color var(--dur),background var(--dur)}
+.pillar:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.pillar .pn{font-family:var(--font-mono);font-size:.78rem;color:var(--text-3)}
+.pillar b{display:block;font-weight:600}
+.pillar small{display:block;color:var(--text-3);font-size:.84rem}
+.pillar .go{margin-left:auto;color:var(--text-3)}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--text-2);cursor:pointer;font-size:.92rem;font-weight:550;display:inline-flex;align-items:center;gap:9px;transition:all var(--dur)}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--accent,var(--text-3))}
+.tab:hover{border-color:var(--border-strong);color:var(--text)}
+.tab[aria-selected="true"]{background:var(--text);color:var(--text-inverse);border-color:var(--text)}
+
+.bento{display:grid;gap:14px}
+.sim{--accent:var(--brand);position:relative;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-lg);background:linear-gradient(180deg,var(--surface),#090D1E);overflow:hidden;transition:border-color var(--dur),transform var(--dur) var(--ease)}
+.sim::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.75;z-index:1}
+.sim:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent);transform:translateY(-2px)}
+.sim[hidden],.bento.single .sim[hidden]{display:none!important}
+.sim-visual{position:relative;height:176px;background:var(--surface-inset);border-bottom:1px solid var(--border-hairline);overflow:hidden}
+.sim-visual svg{position:absolute;inset:0;width:100%;height:100%}
+.sim-visual .tag{position:absolute;left:16px;top:14px;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:5px 9px;border-radius:6px;background:rgba(5,7,17,.72);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.sim-body{padding:22px 22px 20px;display:flex;flex-direction:column;flex:1}
+.sim-id{display:flex;align-items:center;gap:12px}
+.sim-id img{width:44px;height:44px;border-radius:11px;object-fit:contain;background:var(--bg-elev)}
+.sim-id h3{margin:0;font-size:1.35rem;letter-spacing:.01em;font-weight:650}
+.sim-id p{margin:0;font-size:.86rem;color:var(--text-3)}
+.sim-body>p{margin:16px 0 0;color:var(--text-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.chips li{font-size:.8rem;color:var(--text-2);padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.02)}
+.sim-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.split{display:grid;gap:40px;align-items:center}
+.feat-list{list-style:none;margin:28px 0 0;padding:0}
+.feat-list li{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--border-hairline)}
+.feat-list .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--brand)}
+.feat-list b{display:block;font-weight:600}
+.feat-list span span,.feat-list li>span:last-child>span{display:block;color:var(--text-2);font-size:.94rem;margin-top:2px}
+.src-note{margin:22px 0 0;font-size:.86rem;color:var(--text-3)}
+
+.dash{border:1px solid var(--border);border-radius:var(--r-xl);background:linear-gradient(180deg,#0D1228,#070A18);box-shadow:var(--shadow-card);overflow:hidden}
+.dash-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border-hairline)}
+.dash-bar .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.92rem}
+.dash-bar .t i{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.badge{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);border:1px dashed var(--border-strong);padding:5px 8px;border-radius:6px;white-space:nowrap}
+.dash-tabs{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none}
+.dash-tabs::-webkit-scrollbar{display:none}
+.dtab{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-3);font-size:.84rem;cursor:pointer}
+.dtab:hover{color:var(--text)}
+.dtab[aria-selected="true"]{color:var(--text);background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.25)}
+.dash-body{padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kpi{border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(255,255,255,.015);min-width:0}
+.kpi small{display:block;font-size:.7rem;color:var(--text-3);line-height:1.3}
+.kpi b{display:block;margin-top:6px;font-size:.86rem;font-weight:600;color:var(--text-2);line-height:1.25}
+.chart{position:relative;border:1px solid var(--border-hairline);border-radius:14px;background:var(--surface-inset);padding:12px 8px 6px}
+.chart svg{width:100%;height:auto}
+.chart-cap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 4px 2px;font-family:var(--font-mono);font-size:.64rem;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--text-2);padding:12px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:3px;border-radius:2px;background:var(--c)}
+
+.duo{display:grid;gap:14px}
+.plat{--accent:var(--brand);position:relative;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);padding:24px 22px;overflow:hidden;display:flex;flex-direction:column}
+.plat::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);pointer-events:none}
+.plat-top{display:flex;align-items:center;gap:14px;position:relative}
+.glyph{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,#090D1E);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent)}
+.plat h3{margin:0;font-size:1.35rem;font-weight:650}
+.plat-top p{margin:0;color:var(--text-3);font-size:.86rem}
+.plat>p{margin:18px 0 0;color:var(--text-2);position:relative}
+.mini{margin-top:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface-inset);padding:10px;display:grid;gap:8px;position:relative}
+.mini-label{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);padding:2px 4px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid var(--border-hairline)}
+.row .av{width:30px;height:30px;border-radius:8px;flex:0 0 auto;background:color-mix(in srgb,var(--accent) 18%,#090D1E);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.row b{display:block;font-size:.86rem;font-weight:600;line-height:1.25}
+.row small{display:block;font-size:.74rem;color:var(--text-3)}
+.row .pill{margin-left:auto;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.stats-inline{display:flex;gap:28px;margin-top:20px;flex-wrap:wrap;position:relative}
+.stats-inline div b{display:block;font-size:1.7rem;font-weight:600;letter-spacing:-.03em;line-height:1}
+.stats-inline div b i{font-style:normal;color:var(--accent)}
+.stats-inline div span{display:block;font-size:.82rem;color:var(--text-3);margin-top:6px}
+.plat .link{margin-top:auto;padding-top:16px;align-self:flex-start;position:relative}
+
+.edu{display:grid;gap:14px}
+.edu-main{border:1px solid var(--border);border-radius:var(--r-lg);background:linear-gradient(160deg,#10153A,#090D1E 60%);padding:26px 22px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.edu-main::before{content:"";position:absolute;inset:auto -80px -120px auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.18),transparent 70%)}
+.edu-brand{display:flex;align-items:center;gap:14px;position:relative}
+.edu-brand img{width:56px;height:56px;border-radius:14px}
+.edu-brand h3{margin:0;font-size:1.4rem;font-weight:650}
+.edu-brand p{margin:0;color:var(--text-3);font-size:.88rem}
+.edu-main>p{position:relative;margin:20px 0 0;color:var(--text-2)}
+.edu-main .btn{position:relative;margin-top:24px;align-self:flex-start}
+.edu-side{display:grid;gap:12px}
+.edu-items{display:grid;gap:12px}
+.edu-item{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);transition:border-color var(--dur),background var(--dur)}
+.edu-item:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.edu-item .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--border);color:#FF9A55;background:rgba(242,107,29,.08)}
+.edu-item b{font-weight:600;font-size:1.02rem}
+.edu-item span{color:var(--text-2);font-size:.92rem;line-height:1.5}
+.edu-item small{margin-top:auto;padding-top:6px;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.book{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center;padding:20px;border:1px solid var(--border);border-radius:var(--r-md);background:linear-gradient(135deg,rgba(242,107,29,.08),var(--surface) 55%)}
+.book-cover{width:84px;aspect-ratio:3/4.2;border-radius:4px 9px 9px 4px;background:linear-gradient(160deg,#1A1E48,#090D1E);border:1px solid var(--border-strong);box-shadow:8px 10px 24px -12px #000, inset 4px 0 0 rgba(242,107,29,.85);padding:10px 8px 8px 13px;display:flex;flex-direction:column;justify-content:space-between}
+.book-cover b{font-size:.66rem;line-height:1.25;font-weight:650}
+.book-cover small{font-family:var(--font-mono);font-size:.52rem;letter-spacing:.1em;color:var(--text-3)}
+.book h3{margin:0;font-size:1.12rem;font-weight:650;line-height:1.3}
+.book p{margin:8px 0 0;color:var(--text-2);font-size:.93rem}
+.book .link{margin-top:4px}
+
+.founder{display:grid;gap:28px}
+.f-card{border:1px solid var(--border);border-radius:var(--r-xl);background:linear-gradient(180deg,var(--surface),#080B1A);padding:26px 22px;position:relative;overflow:hidden}
+.f-card::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);pointer-events:none}
+.f-mono{position:relative;width:72px;height:72px;border-radius:20px;display:grid;place-items:center;font-weight:650;font-size:1.5rem;letter-spacing:-.02em;background:radial-gradient(circle at 30% 20%,#1B1F4D,#090D1E);border:1px solid var(--border-strong)}
+.f-card h3{position:relative;margin:20px 0 0;font-size:1.4rem;font-weight:650}
+.f-card .role{position:relative;margin:4px 0 0;color:var(--brand);font-size:.95rem}
+.f-meta{position:relative;list-style:none;margin:22px 0 0;padding:0}
+.f-meta li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--border-hairline);font-size:.92rem}
+.f-meta li span{color:var(--text-3)}
+.f-meta li b{font-weight:550;text-align:right}
+.vision blockquote{margin:26px 0 0;padding:0 0 0 20px;border-left:2px solid var(--brand);font-size:clamp(1.2rem,1.05rem + .6vw,1.5rem);line-height:1.4;letter-spacing:-.01em;font-weight:500;text-wrap:pretty}
+.vision>p{color:var(--text-2);font-size:var(--fs-lg);margin:22px 0 0;max-width:36em}
+.principles{display:grid;gap:10px;margin-top:28px}
+.principle{padding:16px 18px;border:1px solid var(--border);border-radius:var(--r-md);background:rgba(255,255,255,.015)}
+.principle b{display:block;font-weight:600}
+.principle span{display:block;color:var(--text-2);font-size:.93rem;margin-top:4px}
+
+.contact{padding-block:0 var(--section-y)}
+.contact-box{position:relative;overflow:hidden;border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:40px 24px;background:radial-gradient(80% 120% at 100% 0%,rgba(34,211,238,.14),transparent 60%),linear-gradient(180deg,#0D1228,#080B1A)}
+.contact-box h2{margin-top:0;max-width:16em}
+.contact-box p{color:var(--text-2);max-width:34em;margin:16px 0 0;font-size:var(--fs-lg)}
+footer{border-top:1px solid var(--border-hairline);padding:48px 0 32px}
+.f-grid{display:grid;gap:32px}
+.f-brand p{color:var(--text-3);font-size:.92rem;max-width:28em;margin:14px 0 0}
+.f-col h4{margin:0 0 10px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);font-weight:500}
+.f-col a{display:block;padding:7px 0;color:var(--text-2);font-size:.93rem}
+.f-col a:hover{color:var(--text)}
+.f-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.f-bottom{margin-top:40px;padding-top:22px;border-top:1px solid var(--border-hairline);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;color:var(--text-3);font-size:.84rem}
+
+@media (max-width:639px){
+  .tabs{flex-wrap:wrap;overflow:visible}
+  .dash-tabs{flex-wrap:wrap}
+}
+@media (max-width:420px){
+  .node{padding:6px 9px 6px 7px;gap:7px;border-radius:12px}
+  .node img{width:28px;height:28px}
+  .node b{font-size:.76rem}
+  .node small{display:none}
+  .n-tl,.n-bl{left:25%}.n-tr,.n-br{left:75%}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .cta-row .btn{flex-basis:100%}
+  .eco-foot b{font-size:.72rem}
+}
+@media (min-width:640px){
+  .edu-items{grid-template-columns:repeat(3,1fr)}
+  .pillars{grid-template-columns:repeat(2,1fr)}
+  .duo{grid-template-columns:1fr 1fr}
+  .principles{grid-template-columns:repeat(3,1fr)}
+  .f-cols{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:900px){
+  .nav{display:flex}
+  .btn.hdr-cta{display:inline-flex}
+  .menu-btn,.mnav{display:none!important}
+  .hero{padding:72px 0 64px}
+  .hero-grid{grid-template-columns:1.08fr .92fr;gap:56px}
+  .cta-row .btn{flex:0 0 auto}
+  .metrics-grid{grid-template-columns:repeat(4,1fr)}
+  .metric{padding:40px 28px;border-bottom:0;border-right:1px solid var(--border-hairline)}
+  .metric:nth-child(odd){padding-right:28px}
+  .metric:nth-child(even){padding-left:28px}
+  .metric:first-child{padding-left:0}
+  .metric:last-child{border-right:0}
+  .bento{grid-template-columns:repeat(2,1fr);gap:18px}
+  .bento.single{grid-template-columns:1fr}
+  .bento.single .sim{display:grid;grid-template-columns:1.05fr 1fr}
+  .bento.single .sim-visual{height:auto;min-height:340px;border-bottom:0;border-right:1px solid var(--border-hairline)}
+  .bento.single .sim-body{padding:36px}
+  .split{grid-template-columns:1fr 1.1fr;gap:64px}
+  .edu{grid-template-columns:.85fr 1.45fr;align-items:stretch}
+  .founder{grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+  .f-grid{grid-template-columns:1.3fr 2fr}
+  .contact-box{padding:64px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+  .contact-box .cta-row{margin-top:0;flex:0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="#inicio" aria-label="OR4KION Labs, inicio">
+      <img src="assets/or4kion-logo.svg" alt="" width="36" height="36">
+      <span class="brand-name">OR4KION<span>LABS</span></span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#simuladores">Simuladores</a>
+      <a href="#datos">Datos</a>
+      <a href="#plataformas">Plataformas</a>
+      <a href="#educacion">Educación</a>
+      <a href="#vision">Visión</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm hdr-cta" href="mailto:contacto@or4kionlabs.com?subject=Consulta%20OR4KION%20Labs">Hablar con el equipo</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Abrir menú"><span></span></button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Menú móvil">
+    <a href="#simuladores">Simuladores</a>
+    <a href="#datos">Datos</a>
+    <a href="#plataformas">Plataformas</a>
+    <a href="#educacion">Educación</a>
+    <a href="#vision">Visión</a>
+    <a class="btn btn-primary" href="mailto:contacto@or4kionlabs.com?subject=Consulta%20OR4KION%20Labs">Hablar con el equipo</a>
+  </nav>
+</header>
+
+<main id="contenido">
+
+<section class="hero" id="inicio">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><i></i>Tecnología · Simulación 3D · Datos</span>
+      <h1>La ingeniería energética, <em>hecha visible.</em></h1>
+      <p class="lead">OR4KION Labs es la marca paraguas de tecnología, simulación 3D e inteligencia aplicada a la ingeniería energética e industrial. Simuladores, datos públicos y plataformas regionales para entender cómo funciona la energía, de la roca al barco.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#ecosistema">Explorar el ecosistema <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="mailto:contacto@or4kionlabs.com?subject=Consulta%20OR4KION%20Labs">Hablar con el equipo</a>
+      </div>
+      <p class="origin">Nacida en Neuquén, Patagonia · Para el mundo</p>
+    </div>
+
+    <div class="eco" aria-label="Mapa del ecosistema OR4KION Labs">
+      <div class="eco-top"><b>Ecosistema OR4KION</b><span>Suite 3D</span></div>
+      <div class="eco-map">
+        <svg class="lines" viewBox="0 0 400 400" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5B700" stop-opacity=".75"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".45"/></linearGradient>
+            <linearGradient id="lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E9BF0" stop-opacity=".75"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".45"/></linearGradient>
+            <linearGradient id="lg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF9F1C" stop-opacity=".75"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".45"/></linearGradient>
+            <linearGradient id="lg4" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#10B981" stop-opacity=".75"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".45"/></linearGradient>
+          </defs>
+          <polygon points="200,40 338,120 338,280 200,360 62,280 62,120" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="118" fill="none" stroke="rgba(255,255,255,.06)" stroke-dasharray="2 6"/>
+          <path d="M200 200 L96 68" stroke="url(#lg1)" stroke-width="1.5"/>
+          <path d="M200 200 L304 68" stroke="url(#lg2)" stroke-width="1.5"/>
+          <path d="M200 200 L96 332" stroke="url(#lg3)" stroke-width="1.5"/>
+          <path d="M200 200 L304 332" stroke="url(#lg4)" stroke-width="1.5"/>
+        </svg>
+        <div class="core"><img src="assets/or4kion-logo.svg" alt="Isotipo OR4KION Labs"></div>
+        <a class="node n-tl" style="--accent:var(--petrok4)" href="#simuladores"><span class="bar"></span><img src="assets/productos/petrok4-icon.svg" alt=""><span><b>PETROK4</b><small>Pozo shale</small></span></a>
+        <a class="node n-tr" style="--accent:var(--oilk4)" href="#simuladores"><span class="bar"></span><img src="assets/productos/oilk4-icon.svg" alt=""><span><b>OILK4</b><small>Oleoductos</small></span></a>
+        <a class="node n-bl" style="--accent:var(--maquin4)" href="#simuladores"><span class="bar"></span><img src="assets/productos/maquin4-icon.svg" alt=""><span><b>MAQUIN4</b><small>Mantenimiento</small></span></a>
+        <a class="node n-br" style="--accent:var(--c4mpus)" href="#simuladores"><span class="bar"></span><img src="assets/productos/c4mpus-icon.svg" alt=""><span><b>C4MPUS</b><small>Yacimiento</small></span></a>
+      </div>
+      <div class="eco-foot">
+        <div><small>Datos</small><b>Vaca Muerta en datos</b></div>
+        <div><small>Región</small><b>Laburito · Vaqui</b></div>
+        <div><small>Educación</small><b>Vaca Muerta en 3D</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="metrics" aria-label="El ecosistema en números">
+  <div class="wrap metrics-grid">
+    <div class="metric"><b>4</b><span>simuladores 3D en la suite</span></div>
+    <div class="metric"><b>156</b><span>equipos industriales en mantenimiento 3D</span></div>
+    <div class="metric"><b>50</b><span>videos 3D de divulgación técnica</span></div>
+    <div class="metric"><b><i>+</i>130</b><span>empresas en Laburito, en 12 rubros</span></div>
+  </div>
+</div>
+
+<section class="sec" id="ecosistema">
+  <div class="wrap">
+    <div class="kicker"><span class="num">00</span> El ecosistema</div>
+    <h2>Cuatro pilares, una misma forma de explicar la ingeniería.</h2>
+    <p class="sec-lead">Cada producto resuelve una necesidad concreta: entrenar operaciones, leer datos públicos, conectar a la gente de la región y enseñar la industria con claridad.</p>
+    <div class="pillars">
+      <a class="pillar" href="#simuladores"><span class="pn">01</span><span><b>Suite de simuladores 3D</b><small>PETROK4 · OILK4 · MAQUIN4 · C4MPUS</small></span><span class="go" aria-hidden="true">↓</span></a>
+      <a class="pillar" href="#datos"><span class="pn">02</span><span><b>Analítica de datos</b><small>Vaca Muerta en datos</small></span><span class="go" aria-hidden="true">↓</span></a>
+      <a class="pillar" href="#plataformas"><span class="pn">03</span><span><b>Plataformas regionales</b><small>Laburito · Vaqui</small></span><span class="go" aria-hidden="true">↓</span></a>
+      <a class="pillar" href="#educacion"><span class="pn">04</span><span><b>Divulgación y educación</b><small>Vaca Muerta en 3D</small></span><span class="go" aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="simuladores">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker"><span class="num">01</span> Suite de simuladores 3D</div>
+      <h2>Entrená operaciones reales en entornos 3D.</h2>
+      <p class="sec-lead">Cuatro simuladores que recorren la cadena: el pozo, el transporte por oleoducto, el mantenimiento de equipos y la gestión de un yacimiento completo.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Filtrar simuladores">
+      <button class="tab" role="tab" type="button" aria-selected="true" data-filter="all">Todos</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" data-filter="petrok4" style="--accent:var(--petrok4)"><span class="dot"></span>PETROK4</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" data-filter="oilk4" style="--accent:var(--oilk4)"><span class="dot"></span>OILK4</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" data-filter="maquin4" style="--accent:var(--maquin4)"><span class="dot"></span>MAQUIN4</button>
+      <button class="tab" role="tab" type="button" aria-selected="false" data-filter="c4mpus" style="--accent:var(--c4mpus)"><span class="dot"></span>C4MPUS</button>
+    </div>
+
+    <div class="bento" id="bento">
+      <article class="sim" data-sim="petrok4" style="--accent:var(--petrok4)">
+        <div class="sim-visual" aria-hidden="true">
+          <span class="tag">Pozo shale</span>
+          <svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid meet">
+            <defs><linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5B700" stop-opacity="0"/><stop offset="1" stop-color="#F5B700" stop-opacity=".16"/></linearGradient></defs>
+            <g stroke="rgba(255,255,255,.05)"><path d="M0 40H480M0 80H480M0 120H480M0 160H480M0 200H480"/></g>
+            <path d="M0 150 C120 140 200 160 300 146 S420 150 480 142 L480 220 L0 220Z" fill="url(#pk)"/>
+            <path d="M0 150 C120 140 200 160 300 146 S420 150 480 142" fill="none" stroke="#F5B700" stroke-opacity=".55"/>
+            <path d="M0 176 C140 170 240 186 330 172 S440 176 480 170" fill="none" stroke="rgba(255,255,255,.12)"/>
+            <path d="M0 198 C150 194 260 206 350 194 S450 198 480 192" fill="none" stroke="rgba(255,255,255,.08)"/>
+            <g stroke="#F5B700" stroke-width="1.6" fill="none" stroke-linejoin="round">
+              <path d="M226 150 L240 52 L254 150 M232 112 L248 112 M229 86 L251 86 M236 64 L244 64"/>
+              <path d="M226 150 L248 112 L254 150 M254 150 L232 112 L226 150" stroke-opacity=".5"/>
+              <path d="M206 150 H274"/>
+            </g>
+            <path d="M240 150 V206" stroke="#F8FAFC" stroke-width="2"/>
+            <path d="M240 206 C240 214 250 214 262 214 H470" stroke="#F8FAFC" stroke-width="2" fill="none"/>
+            <g stroke="#F5B700" stroke-width="1.4"><path d="M300 214 l10 -7 M300 214 l10 7 M350 214 l10 -7 M350 214 l10 7 M400 214 l10 -7 M400 214 l10 7 M440 214 l10 -7 M440 214 l10 7"/></g>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <div class="sim-id"><img src="assets/productos/petrok4-icon.svg" alt=""><div><h3>PETROK4</h3><p>Simulador de pozo shale</p></div></div>
+          <p>Recorré la vida de un pozo no convencional: locación, perforación, control de pozo, fractura hidráulica y producción, en niveles progresivos de entrenamiento.</p>
+          <ul class="chips"><li>Locación y perforación</li><li>Control de pozo</li><li>Fractura hidráulica</li><li>Producción</li></ul>
+          <div class="sim-foot"><a class="link" href="https://vacamuertaen3d.com/simuladores/petrok4/" target="_blank" rel="noopener">Abrir PETROK4 <span class="arrow" aria-hidden="true">→</span></a></div>
+        </div>
+      </article>
+
+      <article class="sim" data-sim="oilk4" style="--accent:var(--oilk4)">
+        <div class="sim-visual" aria-hidden="true">
+          <span class="tag">Oleoductos · SCADA</span>
+          <svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid meet">
+            <g stroke="rgba(255,255,255,.05)"><path d="M0 40H480M0 80H480M0 120H480M0 160H480M40 0V220M120 0V220M200 0V220M280 0V220M360 0V220M440 0V220"/></g>
+            <path d="M20 176 C90 176 110 116 180 116 S270 156 330 96 S420 76 460 76" fill="none" stroke="#2E9BF0" stroke-width="3" stroke-linecap="round"/>
+            <path d="M20 176 C90 176 110 116 180 116 S270 156 330 96 S420 76 460 76" fill="none" stroke="#7CC4FF" stroke-width="1" stroke-dasharray="6 10" stroke-linecap="round"/>
+            <g fill="#090D1E" stroke="#2E9BF0" stroke-width="2">
+              <rect x="52" y="156" width="36" height="30" rx="4"/>
+              <rect x="196" y="110" width="36" height="30" rx="4"/>
+              <rect x="352" y="68" width="36" height="30" rx="4"/>
+            </g>
+            <g fill="#7CC4FF"><circle cx="70" cy="171" r="4"/><circle cx="214" cy="125" r="4"/><circle cx="370" cy="83" r="4"/></g>
+            <g stroke="rgba(124,196,255,.35)" stroke-dasharray="2 4"><path d="M70 156 V92 M214 110 V84 M370 68 V72"/></g>
+            <g fill="#0D1228" stroke="rgba(255,255,255,.18)">
+              <rect x="44" y="66" width="52" height="26" rx="5"/>
+              <rect x="188" y="58" width="52" height="26" rx="5"/>
+              <rect x="344" y="46" width="52" height="26" rx="5"/>
+            </g>
+            <g fill="#7CC4FF" font-family="Geist Mono, monospace" font-size="10"><text x="53" y="83">P · Q</text><text x="196" y="75">SCADA</text><text x="353" y="63">P · Q</text></g>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <div class="sim-id"><img src="assets/productos/oilk4-icon.svg" alt=""><div><h3>OILK4</h3><p>Simulador de oleoductos y SCADA</p></div></div>
+          <p>Diseñá y operá un oleoducto sobre mapa: estaciones de bombeo y rebombeo, sala de control con lógica tipo SCADA y análisis de flujos y transporte por ductos.</p>
+          <ul class="chips"><li>Estaciones de bombeo</li><li>Sala de control</li><li>Lógica SCADA</li><li>Transporte por ductos</li></ul>
+          <div class="sim-foot"><a class="link" href="https://vacamuertaen3d.com/simuladores/oilk4/" target="_blank" rel="noopener">Abrir OILK4 <span class="arrow" aria-hidden="true">→</span></a></div>
+        </div>
+      </article>
+
+      <article class="sim" data-sim="maquin4" style="--accent:var(--maquin4)">
+        <div class="sim-visual" aria-hidden="true">
+          <span class="tag">156 equipos · LOTO</span>
+          <svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid meet">
+            <g stroke="rgba(255,255,255,.05)" fill="none"><circle cx="250" cy="118" r="40"/><circle cx="250" cy="118" r="70"/><circle cx="250" cy="118" r="100"/></g>
+            <g fill="none" stroke="#FF9F1C" stroke-width="1.8">
+              <ellipse cx="150" cy="118" rx="16" ry="44"/>
+              <path d="M150 74 H196 A16 44 0 0 1 196 162 H150"/>
+              <ellipse cx="240" cy="118" rx="18" ry="40"/>
+              <circle cx="240" cy="118" r="12"/>
+              <path d="M240 90 L250 106 M240 146 L230 130 M226 110 L240 118 L254 126" stroke-opacity=".7"/>
+              <rect x="296" y="86" width="70" height="64" rx="8"/>
+              <circle cx="331" cy="118" r="18"/>
+              <path d="M366 110 H396 V126 H366"/>
+            </g>
+            <path d="M120 118 H410" stroke="rgba(255,159,28,.35)" stroke-dasharray="3 5"/>
+            <g transform="translate(404 150)" fill="none" stroke="#FFC266" stroke-width="2"><rect x="0" y="12" width="26" height="20" rx="4"/><path d="M6 12 V7 a7 7 0 0 1 14 0 V12"/></g>
+            <text x="398" y="200" fill="#FFC266" font-family="Geist Mono, monospace" font-size="10">LOTO</text>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <div class="sim-id"><img src="assets/productos/maquin4-icon.svg" alt=""><div><h3>MAQUIN4</h3><p>Mantenimiento preventivo 3D</p></div></div>
+          <p>Mantenimiento mecánico preventivo en 3D sobre un catálogo de 156 equipos industriales en 13 familias, con protocolos de bloqueo y etiquetado (LOTO).</p>
+          <ul class="chips"><li>Explorar</li><li>Armar</li><li>Diagnóstico LOTO</li><li>Quiz</li></ul>
+          <div class="sim-foot"><a class="link" href="https://vacamuertaen3d.com/simuladores/maquin4/" target="_blank" rel="noopener">Abrir MAQUIN4 <span class="arrow" aria-hidden="true">→</span></a></div>
+        </div>
+      </article>
+
+      <article class="sim" data-sim="c4mpus" style="--accent:var(--c4mpus)">
+        <div class="sim-visual" aria-hidden="true">
+          <span class="tag">Yacimiento en producción</span>
+          <svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid meet">
+            <g stroke="rgba(255,255,255,.05)"><path d="M0 40H480M0 80H480"/></g>
+            <path d="M0 118 H480" stroke="#10B981" stroke-opacity=".6"/>
+            <g fill="none" stroke="#6EE7B7" stroke-width="1.5">
+              <rect x="40" y="92" width="44" height="26" rx="3"/>
+              <path d="M62 92 V80 M56 80 H68"/>
+              <rect x="150" y="88" width="36" height="30" rx="3"/>
+              <path d="M250 118 V92 H290 V100 H310 V118"/>
+              <circle cx="380" cy="104" r="12"/><path d="M380 92 V84"/>
+              <rect x="420" y="96" width="36" height="22" rx="3"/>
+            </g>
+            <path d="M62 118 V196 M168 118 V204 M270 118 V190 M380 116 V200" stroke="#6EE7B7" stroke-opacity=".55" stroke-width="1.5"/>
+            <path d="M62 196 C120 200 130 190 190 196 S250 204 320 194 S400 200 460 192" fill="none" stroke="#10B981" stroke-width="2"/>
+            <path d="M62 196 H150 M168 204 H250 M270 190 H340 M380 200 H450" stroke="#10B981" stroke-opacity=".45" stroke-dasharray="5 5"/>
+            <g stroke="rgba(255,255,255,.08)"><path d="M0 150 C120 146 240 154 360 148 S440 150 480 146"/><path d="M0 176 C120 172 240 180 360 174 S440 176 480 172"/></g>
+            <g fill="#6EE7B7" font-family="Geist Mono, monospace" font-size="10"><text x="36" y="72">POZOS</text><text x="240" y="84">BATERÍA</text><text x="408" y="88">GAS</text></g>
+          </svg>
+        </div>
+        <div class="sim-body">
+          <div class="sim-id"><img src="assets/productos/c4mpus-icon.svg" alt=""><div><h3>C4MPUS</h3><p>Gestión integral de yacimiento shale</p></div></div>
+          <p>Gestioná un yacimiento shale en producción de punta a punta: superficie y subsuelo, pozos y declinación, cuadrillas operativas, baterías, planta de gas y economía.</p>
+          <ul class="chips"><li>Superficie y subsuelo</li><li>Cuadrillas</li><li>Baterías y gas</li><li>Economía</li></ul>
+          <div class="sim-foot"><a class="link" href="https://vacamuertaen3d.com/simuladores/c4mpus/" target="_blank" rel="noopener">Abrir C4MPUS <span class="arrow" aria-hidden="true">→</span></a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="datos">
+  <div class="wrap split">
+    <div>
+      <div class="kicker"><span class="num">02</span> Analítica de datos</div>
+      <h2>Vaca Muerta en datos</h2>
+      <p class="sec-lead">Un panel interactivo que ordena datos públicos de producción, fracturas, transporte y exportaciones para leer la evolución de la cuenca sin perderse en planillas.</p>
+      <ul class="feat-list">
+        <li><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span><b>Producción</b><span>Petróleo y gas, con lectura mensual y por pozo.</span></span></li>
+        <li><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M6 9l6-6 6 6M4 21h16"/></svg></span><span><b>Fracturas</b><span>Etapas de fractura y actividad de completación.</span></span></li>
+        <li><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h6l3-6 3 12 3-6h3"/></svg></span><span><b>Transporte</b><span>Cómo se mueven el petróleo y el gas por ductos.</span></span></li>
+        <li><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span><b>Exportaciones</b><span>La salida de la producción hacia los mercados externos.</span></span></li>
+      </ul>
+      <p class="src-note">Fuente: datos públicos oficiales del sector energético. El panel permite descargar gráficos.</p>
+      <div class="cta-row"><a class="btn btn-ghost" href="https://datos.vacamuertaen3d.com/" target="_blank" rel="noopener">Ver el panel de datos <span class="arrow" aria-hidden="true">→</span></a></div>
+    </div>
+
+    <div class="dash" aria-label="Vista previa visual del panel Vaca Muerta en datos">
+      <div class="dash-bar">
+        <span class="t"><i></i>Vaca Muerta en datos</span>
+        <span class="badge">Vista previa visual</span>
+      </div>
+      <div class="dash-tabs" role="tablist" aria-label="Vistas del panel">
+        <button class="dtab" role="tab" type="button" aria-selected="true" data-view="produccion">Producción</button>
+        <button class="dtab" role="tab" type="button" aria-selected="false" data-view="fracturas">Fracturas</button>
+        <button class="dtab" role="tab" type="button" aria-selected="false" data-view="transporte">Transporte</button>
+        <button class="dtab" role="tab" type="button" aria-selected="false" data-view="exportaciones">Exportaciones</button>
+      </div>
+      <div class="dash-body">
+        <div class="kpis" id="kpis"></div>
+        <div class="chart">
+          <svg id="chart" viewBox="0 0 520 240" role="img" aria-label="Gráfico ilustrativo sin escala numérica"></svg>
+          <div class="chart-cap"><span id="chartTitle">Serie mensual · forma ilustrativa</span><span>Sin escala numérica</span></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="plataformas">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker"><span class="num">03</span> Plataformas regionales</div>
+      <h2>Conectar trabajo, empresas y proveedores en la cuenca.</h2>
+      <p class="sec-lead">Herramientas pensadas para quienes buscan trabajo y para las empresas que prestan servicios alrededor de Vaca Muerta.</p>
+    </div>
+    <div class="duo">
+      <article class="plat" style="--accent:var(--laburito)">
+        <div class="plat-top">
+          <span class="glyph" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></span>
+          <div><h3>Laburito</h3><p>Empleo en Neuquén</p></div>
+        </div>
+        <p>Plataforma de empleo para Neuquén y el área de influencia de Vaca Muerta. Reúne empresas y búsquedas por rubro, con acceso directo para postularte.</p>
+        <div class="stats-inline">
+          <div><b><i>+</i>130</b><span>empresas</span></div>
+          <div><b>12</b><span>rubros</span></div>
+        </div>
+        <div class="mini" aria-hidden="true">
+          <div class="mini-label">Vista previa visual · rubros</div>
+          <div class="row"><span class="av"></span><span><b>Perforación y terminación</b><small>Búsquedas por rubro</small></span><span class="pill">Rubro</span></div>
+          <div class="row"><span class="av"></span><span><b>Logística y transporte</b><small>Choferes y operaciones</small></span><span class="pill">Rubro</span></div>
+          <div class="row"><span class="av"></span><span><b>Mantenimiento</b><small>Mecánica, electricidad e instrumentación</small></span><span class="pill">Rubro</span></div>
+        </div>
+        <a class="link" href="https://vacamuertaen3d.com/laburito/" target="_blank" rel="noopener">Ir a Laburito <span class="arrow" aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="plat" style="--accent:var(--vaqui)">
+        <div class="plat-top">
+          <span class="glyph" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <div><h3>Vaqui</h3><p>Directorio de empresas y proveedores</p></div>
+        </div>
+        <p>Directorio de empresas y proveedores clasificados por rubro alrededor de Vaca Muerta, pensado para encontrar servicios y generar vínculos comerciales en la cuenca.</p>
+        <div class="mini" aria-hidden="true">
+          <div class="mini-label">Vista previa visual · directorio por rubro</div>
+          <div class="row"><span class="av"></span><span><b>Servicios petroleros</b><small>Empresas agrupadas por especialidad</small></span><span class="pill">Ver</span></div>
+          <div class="row"><span class="av"></span><span><b>Construcción y montaje</b><small>Proveedores de obra y servicios</small></span><span class="pill">Ver</span></div>
+          <div class="row"><span class="av"></span><span><b>Servicios industriales</b><small>Mantenimiento, inspección y ensayos</small></span><span class="pill">Ver</span></div>
+        </div>
+        <a class="link" href="https://vacamuertaen3d.com/directorio/" target="_blank" rel="noopener">Ir a Vaqui <span class="arrow" aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="educacion">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker"><span class="num">04</span> Divulgación y educación</div>
+      <h2>La industria, explicada para que cualquiera la entienda.</h2>
+      <p class="sec-lead">Videos 3D, biblioteca técnica, cursos y un libro que recorre el petróleo desde la roca hasta el barco.</p>
+    </div>
+    <div class="edu">
+      <div class="edu-main">
+        <div class="edu-brand">
+          <img src="assets/vm3d-icon.svg" alt="Isotipo oficial de Vaca Muerta en 3D" width="56" height="56">
+          <div><h3>Vaca Muerta en 3D</h3><p>vacamuertaen3d.com</p></div>
+        </div>
+        <p>El portal de divulgación técnica del ecosistema: animaciones 3D, explicaciones con fuentes y recursos para estudiantes, técnicos y curiosos.</p>
+        <div class="stats-inline"><div><b>50</b><span>videos 3D</span></div></div>
+        <a class="btn btn-ghost" href="https://vacamuertaen3d.com/" target="_blank" rel="noopener">Visitar el sitio <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="edu-side">
+        <div class="edu-items">
+          <a class="edu-item" href="https://vacamuertaen3d.com/videos/" target="_blank" rel="noopener">
+            <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></span>
+            <b>50 videos 3D</b><span>Pozos, ductos, yacimientos y la cadena completa, en animación.</span><small>Ver videos →</small>
+          </a>
+          <a class="edu-item" href="https://vacamuertaen3d.com/biblioteca/" target="_blank" rel="noopener">
+            <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+            <b>Biblioteca técnica</b><span>Glosario, láminas, fichas de equipos y checklist de seguridad.</span><small>Abrir biblioteca →</small>
+          </a>
+          <a class="edu-item" href="https://vacamuertaen3d.com/cursos/" target="_blank" rel="noopener">
+            <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg></span>
+            <b>Cursos</b><span>Formación para trabajar en la industria y dónde hacerla.</span><small>Ver cursos →</small>
+          </a>
+        </div>
+        <div class="book">
+          <div class="book-cover" aria-hidden="true"><small>LIBRO</small><b>De la roca<br>al barco</b><small>VM3D</small></div>
+          <div>
+            <h3>«El recorrido completo del petróleo, de la roca al barco»</h3>
+            <p>El libro del ecosistema: el viaje del petróleo contado paso a paso, desde la formación en la roca hasta la carga en el barco.</p>
+            <a class="link" href="https://vacamuertaen3d.com/libro/" target="_blank" rel="noopener">Conocer el libro <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="vision">
+  <div class="wrap founder">
+    <aside class="f-card">
+      <div class="f-mono" aria-hidden="true">RR</div>
+      <h3>Raúl Rodríguez</h3>
+      <p class="role">Fundador de OR4KION Labs</p>
+      <ul class="f-meta">
+        <li><span>Perfil</span><b>Especialista en Oil &amp; Gas</b></li>
+        <li><span>Experiencia</span><b>+19 años</b></li>
+        <li><span>Base</span><b>Neuquén, Argentina</b></li>
+      </ul>
+    </aside>
+    <div class="vision">
+      <div class="kicker"><span class="num">05</span> Fundador y visión</div>
+      <h2>Tecnología nacida en el campo, pensada para enseñar y operar mejor.</h2>
+      <blockquote>Hacer que la ingeniería energética se pueda ver, practicar y entender, desde Neuquén para el mundo.</blockquote>
+      <p>OR4KION Labs reúne bajo una misma marca los simuladores, los datos y las plataformas que nacieron para acercar la industria a estudiantes, técnicos, empresas y comunidades de la región.</p>
+      <div class="principles">
+        <div class="principle"><b>Precisión</b><span>Contenido técnico claro, apoyado en fuentes públicas y verificables.</span></div>
+        <div class="principle"><b>Claridad</b><span>Interfaces pensadas primero para el celular y para quien no es especialista.</span></div>
+        <div class="principle"><b>Territorio</b><span>Raíz patagónica, con vocación de llegar a cualquier lugar.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="wrap">
+    <div class="contact-box">
+      <div>
+        <h2>¿Hablamos sobre el ecosistema?</h2>
+        <p>Si te interesa un simulador, una capacitación o una colaboración, escribinos y te respondemos desde el equipo.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="mailto:contacto@or4kionlabs.com?subject=Consulta%20OR4KION%20Labs">Hablar con el equipo <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#ecosistema">Explorar el ecosistema</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-brand">
+        <a class="brand" href="#inicio"><img src="assets/or4kion-logo.svg" alt="" width="36" height="36"><span class="brand-name">OR4KION<span>LABS</span></span></a>
+        <p>Tecnología, simulación 3D e inteligencia aplicada a la ingeniería energética e industrial. Neuquén, Patagonia, Argentina.</p>
+      </div>
+      <div class="f-cols">
+        <div class="f-col"><h4>Simuladores</h4>
+          <a href="https://vacamuertaen3d.com/simuladores/petrok4/" target="_blank" rel="noopener">PETROK4</a>
+          <a href="https://vacamuertaen3d.com/simuladores/oilk4/" target="_blank" rel="noopener">OILK4</a>
+          <a href="https://vacamuertaen3d.com/simuladores/maquin4/" target="_blank" rel="noopener">MAQUIN4</a>
+          <a href="https://vacamuertaen3d.com/simuladores/c4mpus/" target="_blank" rel="noopener">C4MPUS</a>
+        </div>
+        <div class="f-col"><h4>Ecosistema</h4>
+          <a href="https://datos.vacamuertaen3d.com/" target="_blank" rel="noopener">Vaca Muerta en datos</a>
+          <a href="https://vacamuertaen3d.com/laburito/" target="_blank" rel="noopener">Laburito</a>
+          <a href="https://vacamuertaen3d.com/directorio/" target="_blank" rel="noopener">Vaqui</a>
+          <a href="https://vacamuertaen3d.com/" target="_blank" rel="noopener">Vaca Muerta en 3D</a>
+        </div>
+        <div class="f-col"><h4>Contacto</h4>
+          <a href="mailto:contacto@or4kionlabs.com?subject=Consulta%20OR4KION%20Labs">Hablar con el equipo</a>
+          <a href="#vision">Fundador y visión</a>
+        </div>
+      </div>
+    </div>
+    <div class="f-bottom"><span>© 2026 OR4KION Labs</span><span>Prototipo visual · Neuquén, Argentina</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn = document.querySelector('.menu-btn');
+  var mnav = document.getElementById('mnav');
+  btn.addEventListener('click', function(){
+    var open = mnav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  });
+  mnav.addEventListener('click', function(e){
+    if (e.target.closest('a')) { mnav.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
+  });
+
+  var bento = document.getElementById('bento');
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      var f = tab.dataset.filter;
+      bento.classList.toggle('single', f !== 'all');
+      bento.querySelectorAll('.sim').forEach(function(card){
+        card.hidden = !(f === 'all' || card.dataset.sim === f);
+      });
+    });
+  });
+
+  // Vistas ilustrativas: formas sin valores numéricos.
+  var views = {
+    produccion: {
+      title: 'Producción mensual · forma ilustrativa',
+      kpis: [['Petróleo','Serie mensual'],['Gas','Serie mensual'],['Pozos','Lectura por pozo']],
+      series: [
+        {name:'Petróleo', c:'#22D3EE', pts:[150,146,140,142,132,128,130,120,116,110,104,98]},
+        {name:'Gas', c:'#F5B700', pts:[170,166,168,160,156,158,150,146,140,138,132,128]}
+      ], bars:false
+    },
+    fracturas: {
+      title: 'Actividad de fractura · forma ilustrativa',
+      kpis: [['Etapas','Por período'],['Completación','Actividad'],['Pozos','Terminados']],
+      series: [{name:'Etapas de fractura', c:'#22D3EE', pts:[120,100,130,90,110,80,95,70,85,60,75,55]}], bars:true
+    },
+    transporte: {
+      title: 'Transporte por ductos · forma ilustrativa',
+      kpis: [['Oleoductos','Capacidad y flujo'],['Gasoductos','Capacidad y flujo'],['Destinos','Terminales']],
+      series: [
+        {name:'Petróleo por ducto', c:'#2E9BF0', pts:[160,158,150,152,144,140,136,130,128,120,116,110]},
+        {name:'Gas por ducto', c:'#10B981', pts:[140,136,138,130,132,124,120,122,114,110,106,100]}
+      ], bars:false
+    },
+    exportaciones: {
+      title: 'Exportaciones · forma ilustrativa',
+      kpis: [['Crudo','Salida al exterior'],['Gas','Salida al exterior'],['Destinos','Mercados']],
+      series: [{name:'Exportaciones', c:'#F5B700', pts:[180,170,172,160,150,146,138,130,122,112,100,90]}], bars:true
+    }
+  };
+
+  function line(pts){
+    var step = 460/(pts.length-1);
+    return pts.map(function(y,i){ return (i?'L':'M') + (30 + i*step).toFixed(1) + ' ' + y; }).join(' ');
+  }
+  function render(key){
+    var v = views[key];
+    document.getElementById('chartTitle').textContent = v.title;
+    document.getElementById('kpis').innerHTML = v.kpis.map(function(k){ return '<div class="kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>'; }).join('');
+    var grid = '';
+    [50,95,140,185].forEach(function(y){ grid += '<line x1="30" x2="490" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.06)"/>'; });
+    var marks = ['Ene','Abr','Jul','Oct'].map(function(m,i){ return '<text x="'+(30+i*153)+'" y="222" fill="#8C9AB2" font-size="11" font-family="Geist Mono, monospace">'+m+'</text>'; }).join('');
+    var shapes = '';
+    if (v.bars){
+      var s = v.series[0], step = 460/(s.pts.length-1);
+      shapes = s.pts.map(function(y,i){ var x = 30 + i*step - 12; return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="24" height="'+(200-y)+'" rx="4" fill="'+s.c+'" fill-opacity=".55"/>'; }).join('');
+    } else {
+      shapes = v.series.map(function(s){
+        var d = line(s.pts);
+        return '<path d="'+d+' L490 200 L30 200 Z" fill="'+s.c+'" fill-opacity=".07"/><path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+      }).join('');
+    }
+    document.getElementById('chart').innerHTML = grid + shapes + marks;
+    document.getElementById('legend').innerHTML = v.series.map(function(s){ return '<span><i style="--c:'+s.c+'"></i>'+s.name+'</span>'; }).join('') + '<span style="margin-left:auto;color:#8C9AB2">Datos ilustrativos</span>';
+  }
+  document.querySelectorAll('.dtab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.dtab').forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      render(tab.dataset.view);
+    });
+  });
+  render('produccion');
+})();
+</script>
+</body>
+</html>

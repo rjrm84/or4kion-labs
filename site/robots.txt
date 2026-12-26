@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://or4kionlabs.com/sitemap.xml

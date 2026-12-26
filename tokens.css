@@ -1,0 +1,94 @@
+/* OR4KION Labs — Design tokens v2 · paleta espacial / deep-tech
+   Fuente de verdad de variables. Cargar antes de los estilos de componente.
+   Tema único: cosmos oscuro. Base #050711 / #090D1E, plasma cian, índigo orbital, ignición solar. */
+@font-face{font-family:"Geist";src:url("assets/fonts/Geist.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("assets/fonts/GeistMono.ttf") format("truetype");font-weight:100 900;font-display:swap}
+
+:root{
+  color-scheme: dark;
+
+  /* Superficies */
+  --bg:#050711;            /* cosmos base */
+  --bg-elev:#090D1E;       /* secciones alternas, header */
+  --surface:#0D1228;       /* tarjetas */
+  --surface-2:#131A36;     /* tarjetas elevadas / hover */
+  --surface-inset:#070A18; /* pozos, mockups */
+
+  /* Bordes */
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.16);
+  --border-hairline:rgba(255,255,255,.05);
+
+  /* Texto (contraste sobre --bg) */
+  --text:#F3F6FB;          /* ~18:1 AAA */
+  --text-2:#B9C4D6;        /* ~11:1 AAA */
+  --text-3:#8C9AB2;        /* ~6.6:1 AA (AAA texto grande) */
+  --text-inverse:#050711;
+
+  /* Marca paraguas */
+  --brand:#22D3EE;         /* plasma / cian eléctrico, acento principal */
+  --brand-plasma:#00F0FF;  /* variante plasma máxima, solo brillos y detalles */
+  --brand-strong:#67E8F9;
+  --brand-soft:rgba(34,211,238,.14);
+
+  /* Secundario orbital y destello de ignición */
+  --orbit:#7C3AED;         /* índigo orbital */
+  --orbit-bright:#A855F7;  /* violeta orbital */
+  --orbit-soft:rgba(124,58,237,.18);
+  --ignition:#FF5E1A;      /* destello solar / ignición: solo detalles de energía */
+
+  /* Acentos por producto */
+  --petrok4:#F5B700;
+  --oilk4:#2E9BF0;
+  --maquin4:#FF9F1C;
+  --c4mpus:#10B981;
+  --datos:#22D3EE;
+  --laburito:#A78BFA;
+  --vaqui:#F472B6;
+  --vm3d:#F26B1D;
+
+  /* Tipografía */
+  --font-sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-xs:.75rem;     /* 12 */
+  --fs-sm:.875rem;    /* 14 */
+  --fs-md:1rem;       /* 16 */
+  --fs-lg:1.125rem;   /* 18 */
+  --fs-xl:1.375rem;   /* 22 */
+  --fs-2xl:1.75rem;   /* 28 */
+  --fs-display:clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+  --fs-h2:clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  --lh-tight:1.04;
+  --lh-snug:1.2;
+  --lh-body:1.65;
+  --tracking-tight:-.035em;
+  --tracking-label:.14em;
+
+  /* Espaciado (base 4) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px;
+  --s-8:32px; --s-10:40px; --s-12:48px; --s-16:64px; --s-20:80px; --s-24:96px;
+  --section-y:clamp(72px, 6vw + 40px, 128px);
+  --gutter:clamp(20px, 4vw, 40px);
+  --container:1200px;
+
+  /* Radios */
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-pill:999px;
+
+  /* Glass y sombras */
+  --glass-bg:rgba(9,13,30,.72);
+  --glass-blur:saturate(140%) blur(16px);
+  --shadow-card:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -30px rgba(0,0,0,.8);
+  --shadow-glow:0 0 0 1px rgba(34,211,238,.28), 0 12px 40px -16px rgba(34,211,238,.40);
+  --shadow-orbit:0 0 60px -20px rgba(124,58,237,.55);
+  --grad-plasma:linear-gradient(135deg,#22D3EE 0%,#7C3AED 100%);
+  --grad-launch:linear-gradient(135deg,#00F0FF 0%,#A855F7 100%);
+
+  /* Movimiento */
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --dur-fast:140ms;
+  --dur:240ms;
+
+  /* Capas */
+  --z-header:50;
+  --z-menu:60;
+}
