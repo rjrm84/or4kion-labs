@@ -1,0 +1,51 @@
+# Publica site/ en Cloudflare Pages (proyecto or4kion-labs), igual que
+# `wrangler pages deploy site/ --project-name or4kion-labs --branch main`.
+# Mismo esquema que deploy-site.yml de vacamuertaen3d: usa el secret
+# CLOUDFLARE_API_TOKEN (permiso: Cloudflare Pages: Editar).
+# Mientras ese secret no esté cargado en este repo, el job avisa y termina en verde.
+# El proyecto "or4kion-labs" tiene que existir en Cloudflare Pages (o crearlo con
+# `wrangler pages project create or4kion-labs`).
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/cloudflare-pages.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Falta el token
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::No está el secret CLOUDFLARE_API_TOKEN en este repo; no se publica en Cloudflare Pages. Mientras tanto el sitio está en https://rjrm84.github.io/or4kion-labs/"
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: env.HAS_TOKEN == 'true'
+      - name: Tests
+        if: env.HAS_TOKEN == 'true'
+        run: npm test
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: wrangler pages deploy
+        if: env.HAS_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 171385a76f36c433d8c477f11a667db8
+          command: pages deploy site/ --project-name or4kion-labs --branch main

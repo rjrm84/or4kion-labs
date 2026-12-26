@@ -315,8 +315,62 @@ test('404.html responde y recursos internos existen', async () => {
     if (!fs.existsSync(path.resolve(SITE, 'css', m[1]))) missing.push(m[1]);
   }
   assert.deepEqual(missing, []);
-  const { ctx, page, errors } = await openPage({ width: 390, height: 844 }, { path: '/no-existe/' });
+  // sin barra final: con rutas relativas, /no-existe/ resolvería css/ dentro de no-existe/
+  const { ctx, page, errors } = await openPage({ width: 390, height: 844 }, { path: '/no-existe' });
   assert.ok(await page.locator('h1').isVisible());
   assert.deepEqual(errors.filter((e) => !/status of 404/.test(e)), []);
   await ctx.close();
+});
+
+test('rutas internas relativas (funcionan en rjrm84.github.io/or4kion-labs/ y en la raíz de un dominio propio)', async () => {
+  const abs = [];
+  for (const f of ['index.html', '404.html']) {
+    const html = fs.readFileSync(path.join(SITE, f), 'utf8');
+    for (const m of html.matchAll(/(?:href|src|srcset|poster)="(\/(?!\/)[^"]*)"/g)) abs.push(f + ': ' + m[1]);
+  }
+  for (const f of ['css/tokens.css', 'css/styles.css']) {
+    const css = fs.readFileSync(path.join(SITE, f), 'utf8');
+    for (const m of css.matchAll(/url\(["']?(\/(?!\/)[^"')]*)/g)) abs.push(f + ': ' + m[1]);
+  }
+  for (const f of ['js/main.js', 'js/hero-canvas.js']) {
+    const js = fs.readFileSync(path.join(SITE, f), 'utf8');
+    for (const m of js.matchAll(/["'`](\/(?:css|js|assets|favicon)[^"'`]*)["'`]/g)) abs.push(f + ': ' + m[1]);
+  }
+  assert.deepEqual(abs, [], 'rutas absolutas desde la raíz');
+
+  // Sirve site/ bajo un subdirectorio, como GitHub Pages de proyecto
+  const sub = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (!p.startsWith('/or4kion-labs/')) { res.writeHead(404).end(); return; }
+    p = p.slice('/or4kion-labs/'.length);
+    if (p === '' || p.endsWith('/')) p += 'index.html';
+    const file = path.join(SITE, p);
+    if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      res.writeHead(404, { 'content-type': MIME['.html'] });
+      res.end(fs.readFileSync(path.join(SITE, '404.html')));
+      return;
+    }
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.end(fs.readFileSync(file));
+  });
+  await new Promise((r) => sub.listen(0, '127.0.0.1', r));
+  const subBase = 'http://127.0.0.1:' + sub.address().port + '/or4kion-labs/';
+  try {
+    for (const target of ['', 'no-existe']) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      const bad = [];
+      page.on('response', (r) => { if (r.status() >= 400 && !(target && r.url() === subBase + target)) bad.push(r.status() + ' ' + r.url()); });
+      page.on('pageerror', (e) => bad.push('pageerror: ' + e.message));
+      await page.goto(subBase + target, { waitUntil: 'networkidle' });
+      const imgs = await checkImages(page);
+      assert.deepEqual(imgs.filter((i) => !i.ok), [], 'imágenes sin cargar bajo subdirectorio (' + (target || 'inicio') + ')');
+      const sheets = await page.evaluate(() => Array.from(document.styleSheets).map((s) => s.href));
+      assert.equal(sheets.length, 2, 'no cargaron las 2 hojas de estilo bajo subdirectorio');
+      assert.deepEqual(bad, [], 'recursos con error bajo subdirectorio (' + (target || 'inicio') + ')');
+      await ctx.close();
+    }
+  } finally {
+    await new Promise((r) => sub.close(r));
+  }
 });
