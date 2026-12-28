@@ -617,3 +617,15 @@ body.menu-open{overflow:hidden}
   .nav a{padding-inline:6px;font-size:.84rem}
   .brand-name span{display:none}
 }
+
+/* Planes con cinco columnas: entran completas en el celular */
+@media (max-width:560px){
+  .plan-table th,.plan-table td{padding:13px 3px}
+  .plan-table thead th{font-size:.75rem}
+  .plan-table td{font-size:1.02rem}
+  .plan-table tbody th{font-size:.9rem}
+  .mk-plan{font-size:.8rem}
+  .mk-plan th,.mk-plan td{padding:12px 5px}
+  .mk-plan th:first-child{padding-left:12px}
+  .mk-plan thead th{font-size:.6rem;letter-spacing:.02em;text-transform:none}
+}
