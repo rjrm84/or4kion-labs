@@ -478,7 +478,7 @@ test('mediakit.json tiene las métricas reales al 26/12/2026', () => {
   assert.equal(data.plataforma.laburito, '207 empresas y 404 búsquedas abiertas');
   assert.equal(data.plataforma.vaqui, '451 empresas y proveedores');
   assert.equal(data.plataforma.libro, 'Vaca Muerta explicada: del pozo al puerto');
-  assert.equal(data.contacto.email, 'raul.rodriguez@vacamuertaen3d.com');
+  assert.equal(data.contacto.email, 'contacto@or4kionlabs.org');
   for (const n of ['21,2 mil', '795 mil', '169', '207', '451']) assert.ok(raw.includes(n), 'falta en json: ' + n);
   const yt = data.canales.find((c) => c.id === 'youtube');
   assert.equal(yt.url, 'https://www.youtube.com/@VacaMuertaEn3D');
@@ -491,8 +491,8 @@ test('los PDFs oficiales no se publican: se solicitan por mail', () => {
   const html = fs.readFileSync(path.join(SITE, 'media-kit/index.html'), 'utf8');
   assert.ok(!/\.pdf["']/i.test(html), 'media-kit no debe enlazar PDFs');
   assert.ok(!html.includes('../docs/'), 'media-kit no debe enlazar site/docs/');
-  assert.ok(html.includes('mailto:raul.rodriguez@vacamuertaen3d.com?subject=Solicitud%20Media%20Kit%20OR4KION%20Labs'));
-  assert.ok(html.includes('mailto:raul.rodriguez@vacamuertaen3d.com?subject=Solicitud%20Presentacion%20OR4KION%20Labs'));
+  assert.ok(html.includes('mailto:contacto@or4kionlabs.org?subject=Solicitud%20Media%20Kit%20OR4KION%20Labs'));
+  assert.ok(html.includes('mailto:contacto@or4kionlabs.org?subject=Solicitud%20Presentacion%20OR4KION%20Labs'));
   assert.ok(html.includes('Solicitar Media Kit PDF por mail'));
   assert.ok(html.includes('Solicitar Presentación PDF por mail'));
 });
@@ -544,8 +544,8 @@ test('el placeholder de correo ya no está en site/', () => {
   assert.deepEqual(bad, []);
   const home = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   const mk = fs.readFileSync(path.join(SITE, 'media-kit/index.html'), 'utf8');
-  assert.ok(home.includes('mailto:raul.rodriguez@vacamuertaen3d.com'));
-  assert.ok(mk.includes('mailto:raul.rodriguez@vacamuertaen3d.com'));
+  assert.ok(home.includes('mailto:contacto@or4kionlabs.org'));
+  assert.ok(mk.includes('mailto:contacto@or4kionlabs.org'));
   assert.ok(home.includes('https://www.instagram.com/vacamuertaen3d/'));
   assert.ok(mk.includes('https://www.instagram.com/vacamuertaen3d/'));
   assert.ok(home.includes('>169<'));
@@ -636,4 +636,15 @@ test('los textos de acceso libre cambian solos al vencer', async () => {
   await page.goto(base + '/', { waitUntil: 'load' });
   assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /libre hasta el/i);
   await ctx.close();
+});
+
+test('servicios a medida: cinco servicios, cada uno con su pedido de cotización por mail', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const sec = html.slice(html.indexOf('id="servicios"'), html.indexOf('id="datos"'));
+  assert.equal((sec.match(/class="serv-item"/g) || []).length, 5);
+  const links = [...sec.matchAll(/href="(mailto:contacto@or4kionlabs\.org\?subject=[^"]*&amp;body=[^"]*)"/g)];
+  assert.equal(links.length, 5);
+  for (const [, l] of links) assert.match(decodeURIComponent(l), /Hola, quiero cotizar: /);
+  const nums = [...html.matchAll(/class="kicker"><span class="num">(\d\d)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(nums, nums.map((_, i) => i + 1), 'numeración de secciones');
 });
