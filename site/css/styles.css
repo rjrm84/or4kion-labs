@@ -631,6 +631,7 @@ body.menu-open{overflow:hidden}
 .serv-note a{color:var(--brand);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 @media (min-width:900px){
   .serv-item{grid-template-columns:1.5fr 1fr auto;gap:40px;align-items:center;padding:28px 0}
+}
 
 /* Planes con cinco columnas: entran completas en el celular */
 @media (max-width:560px){
