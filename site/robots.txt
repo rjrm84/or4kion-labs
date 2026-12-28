@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rjrm84.github.io/or4kion-labs/sitemap.xml
+Sitemap: https://or4kionlabs.org/sitemap.xml
