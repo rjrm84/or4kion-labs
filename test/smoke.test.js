@@ -677,3 +677,12 @@ test('versión en inglés: al día con la home, sin textos en castellano ni enla
     await ctx.close();
   }
 });
+
+test('los css y js llevan la versión de su contenido (si falla: node scripts/version.mjs)', async () => {
+  const { versionar, PAGINAS } = await import('../scripts/version.mjs');
+  for (const p of PAGINAS) {
+    const html = fs.readFileSync(path.join(SITE, p), 'utf8');
+    assert.match(html, /css\/styles\.css\?v=\w{8}"/, p);
+    assert.equal(html, versionar(html), p);
+  }
+});
