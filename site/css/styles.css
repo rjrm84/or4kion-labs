@@ -617,3 +617,17 @@ body.menu-open{overflow:hidden}
   .nav a{padding-inline:6px;font-size:.84rem}
   .brand-name span{display:none}
 }
+
+/* ===== Servicios a medida ===== */
+.serv{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--border)}
+.serv-item{display:grid;gap:14px;padding:26px 0;border-top:1px solid var(--border)}
+.serv-item h3{margin:0;font-size:1.3rem;font-weight:620;letter-spacing:-.015em}
+.serv-item p{margin:0;color:var(--text-2)}
+.serv-what p{margin-top:8px;max-width:38em}
+.serv-item .serv-who{color:var(--text-3);font-size:.94rem}
+.serv-item .btn{justify-self:start;min-height:44px}
+.serv-note{margin:20px 0 0;color:var(--text-3);font-size:.94rem}
+.serv-note a{color:var(--brand);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+@media (min-width:900px){
+  .serv-item{grid-template-columns:1.5fr 1fr auto;gap:40px;align-items:center;padding:28px 0}
+}
