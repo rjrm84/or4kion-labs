@@ -6,7 +6,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- Textos en inglés (página /en/) ---------- */
 const EN = {
-  'Cerrar menú': 'Close menu', 'Abrir menú': 'Open menu',
+  'Cerrar': 'Close', 'Cerrar menú': 'Close menu', 'Abrir menú': 'Open menu',
   'Producción mensual · forma ilustrativa': 'Monthly production · illustrative shape', 'Actividad de fractura · forma ilustrativa': 'Frac activity · illustrative shape',
   'Transporte por ductos · forma ilustrativa': 'Pipeline transport · illustrative shape', 'Exportaciones · forma ilustrativa': 'Exports · illustrative shape',
   'Petróleo': 'Oil', 'Gas': 'Gas', 'Pozos': 'Wells', 'Serie mensual': 'Monthly series', 'Lectura por pozo': 'By well', 'Etapas': 'Stages', 'Por período': 'By period',
@@ -288,6 +288,30 @@ function initVencimientos() {
   });
 }
 
+/* ---------- Video de portada: se baja recién al tocar ---------- */
+function initVideo() {
+  const link = document.querySelector('.eco-play');
+  if (!link || !window.HTMLDialogElement) return; // sin dialog, el link abre el video solo
+  link.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const d = document.createElement('dialog');
+    d.className = 'vdlg';
+    d.setAttribute('aria-label', link.textContent.trim());
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = tr('Cerrar');
+    const v = document.createElement('video');
+    Object.assign(v, { src: link.href, controls: true, autoplay: true, playsInline: true });
+    x.addEventListener('click', () => d.close());
+    d.addEventListener('click', (ev) => { if (ev.target === d) d.close(); });
+    d.addEventListener('close', () => { v.pause(); d.remove(); link.focus(); });
+    d.append(x, v);
+    document.body.append(d);
+    d.showModal();
+  });
+}
+
 function init() {
   initVencimientos();
   initMenu();
@@ -296,6 +320,7 @@ function init() {
   initReveal();
   initActiveNav();
   initMediaKit();
+  initVideo();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

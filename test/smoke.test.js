@@ -140,7 +140,8 @@ test('cero menciones prohibidas en site/ (empleador, nombre viejo del simulador 
           bad.push(path.relative(SITE, f) + ': no se pudo extraer el texto del PDF');
           txt = '';
         }
-      } else if (['.png', '.jpg', '.jpeg', '.webp', '.ttf', '.woff', '.woff2'].includes(ext)) {
+      // Un mp4 comprimido trae secuencias casuales de tres letras: sus textos en pantalla se revisan al hacer el video.
+      } else if (['.png', '.jpg', '.jpeg', '.webp', '.ttf', '.woff', '.woff2', '.mp4'].includes(ext)) {
         txt = '';
       } else {
         txt = fs.readFileSync(f).toString('latin1');
