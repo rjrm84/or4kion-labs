@@ -641,6 +641,18 @@ body.menu-open{overflow:hidden}
   .serv-item{grid-template-columns:1.5fr 1fr auto;gap:40px;align-items:center;padding:28px 0}
 }
 
+/* Planes con cinco columnas: entran completas en el celular */
+@media (max-width:560px){
+  .plan-table th,.plan-table td{padding:13px 3px}
+  .plan-table thead th{font-size:.75rem}
+  .plan-table td{font-size:1.02rem}
+  .plan-table tbody th{font-size:.9rem}
+  .mk-plan{font-size:.8rem}
+  .mk-plan th,.mk-plan td{padding:12px 5px}
+  .mk-plan th:first-child{padding-left:12px}
+  .mk-plan thead th{font-size:.6rem;letter-spacing:.02em;text-transform:none}
+}
+
 /* ===== Cambio de idioma ===== */
 .lang{margin-left:auto;margin-right:10px;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;color:var(--text-2);font-family:var(--font-mono);font-size:.84rem;font-weight:600}
 .lang:hover{color:var(--text);background:rgba(255,255,255,.05)}
