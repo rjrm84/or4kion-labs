@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { traducir } from '../scripts/en.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -647,4 +648,31 @@ test('servicios a medida: cinco servicios, cada uno con su pedido de cotización
   for (const [, l] of links) assert.match(decodeURIComponent(l), /Hola, quiero cotizar: /);
   const nums = [...html.matchAll(/class="kicker"><span class="num">(\d\d)/g)].map((m) => Number(m[1]));
   assert.deepEqual(nums, nums.map((_, i) => i + 1), 'numeración de secciones');
+});
+
+test('versión en inglés: al día con la home, sin textos en castellano ni enlaces rotos', async () => {
+  const es = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const en = fs.readFileSync(path.join(SITE, 'en/index.html'), 'utf8');
+  const r = traducir(es);
+  assert.deepEqual(r.faltan, [], 'agregar a scripts/en.json');
+  assert.equal(en, r.html, 'correr: node scripts/en.mjs');
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /rel="canonical" href="https:\/\/or4kionlabs\.org\/en\/"/);
+  assert.match(es, /hreflang="en" href="https:\/\/or4kionlabs\.org\/en\/"/);
+  assert.doesNotMatch(en.replace(/«[^»]*»|“[^”]*”/g, ''), /[¿¡]/);
+  // Los precios son los mismos en los dos idiomas.
+  const precios = (h) => [...h.matchAll(/<td>(\d+)<\/td>/g)].map((m) => m[1]);
+  assert.deepEqual(precios(en), precios(es));
+  for (const vp of [{ width: 390, height: 844 }, { width: 920, height: 800 }, { width: 1440, height: 900 }]) {
+    const { ctx, page, errors, resp } = await openPage(vp, { path: '/en/' });
+    assert.equal(resp.status(), 200);
+    await scrollThrough(page);
+    const o = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    assert.ok(o[0] <= o[1], 'desborde en ' + vp.width);
+    assert.deepEqual((await checkImages(page)).filter((i) => !i.ok), []);
+    assert.equal(await page.locator('#chartTitle').textContent(), 'Monthly production · illustrative shape');
+    (await page.$$eval('a[href^="http"]', (as) => as.map((a) => a.href))).filter((h) => /vacamuertaen3d\.com|fajadelorinocoen3d\./.test(h)).forEach((h) => externalLinks.add(h));
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });

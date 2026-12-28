@@ -4,6 +4,19 @@
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+/* ---------- Textos en inglés (página /en/) ---------- */
+const EN = {
+  'Cerrar menú': 'Close menu', 'Abrir menú': 'Open menu',
+  'Producción mensual · forma ilustrativa': 'Monthly production · illustrative shape', 'Actividad de fractura · forma ilustrativa': 'Frac activity · illustrative shape',
+  'Transporte por ductos · forma ilustrativa': 'Pipeline transport · illustrative shape', 'Exportaciones · forma ilustrativa': 'Exports · illustrative shape',
+  'Petróleo': 'Oil', 'Gas': 'Gas', 'Pozos': 'Wells', 'Serie mensual': 'Monthly series', 'Lectura por pozo': 'By well', 'Etapas': 'Stages', 'Por período': 'By period',
+  'Completación': 'Completion', 'Actividad': 'Activity', 'Terminados': 'Completed', 'Etapas de fractura': 'Frac stages', 'Oleoductos': 'Oil pipelines', 'Gasoductos': 'Gas pipelines',
+  'Capacidad y caudal': 'Capacity and flow', 'Destinos': 'Destinations', 'Terminales': 'Terminals', 'Petróleo por ducto': 'Oil by pipeline', 'Gas por ducto': 'Gas by pipeline',
+  'Crudo': 'Crude oil', 'Salida al exterior': 'Shipped abroad', 'Mercados': 'Markets', 'Exportaciones': 'Exports', 'Datos ilustrativos': 'Illustrative data',
+  'Ene': 'Jan', 'Abr': 'Apr', 'Jul': 'Jul', 'Oct': 'Oct',
+};
+const tr = (s) => (document.documentElement.lang === 'en' && EN[s]) || s;
+
 /* ---------- Menú móvil ---------- */
 function initMenu() {
   const btn = document.querySelector('.menu-btn');
@@ -13,7 +26,7 @@ function initMenu() {
   const setOpen = (open) => {
     mnav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    btn.setAttribute('aria-label', tr(open ? 'Cerrar menú' : 'Abrir menú'));
     document.body.classList.toggle('menu-open', open);
   };
 
@@ -129,13 +142,13 @@ function initDataPanel() {
 
   const render = (key) => {
     const v = VIEWS[key] || VIEWS.produccion;
-    title.textContent = v.title;
+    title.textContent = tr(v.title);
 
     kpis.replaceChildren(...v.kpis.map(([small, b]) => {
       const box = document.createElement('div');
       box.className = 'kpi';
-      const s = document.createElement('small'); s.textContent = small;
-      const bb = document.createElement('b'); bb.textContent = b;
+      const s = document.createElement('small'); s.textContent = tr(small);
+      const bb = document.createElement('b'); bb.textContent = tr(b);
       box.append(s, bb);
       return box;
     }));
@@ -158,7 +171,7 @@ function initDataPanel() {
     }
     ['Ene', 'Abr', 'Jul', 'Oct'].forEach((m, i) => {
       const t = el('text', { x: 30 + i * 153, y: 222, fill: '#8C9AB2', 'font-size': 11, 'font-family': 'Geist Mono, monospace' });
-      t.textContent = m;
+      t.textContent = tr(m);
       nodes.push(t);
     });
     chart.replaceChildren(...nodes);
@@ -167,12 +180,12 @@ function initDataPanel() {
       const span = document.createElement('span');
       const i = document.createElement('i');
       i.style.setProperty('--c', s.c); // CSSOM: permitido por CSP sin 'unsafe-inline'
-      span.append(i, document.createTextNode(s.name));
+      span.append(i, document.createTextNode(tr(s.name)));
       return span;
     });
     const note = document.createElement('span');
     note.className = 'note';
-    note.textContent = 'Datos ilustrativos';
+    note.textContent = tr('Datos ilustrativos');
     legend.replaceChildren(...items, note);
   };
 

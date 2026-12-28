@@ -632,3 +632,14 @@ body.menu-open{overflow:hidden}
 @media (min-width:900px){
   .serv-item{grid-template-columns:1.5fr 1fr auto;gap:40px;align-items:center;padding:28px 0}
 }
+
+/* ===== Cambio de idioma ===== */
+.lang{margin-left:auto;margin-right:10px;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;color:var(--text-2);font-family:var(--font-mono);font-size:.84rem;font-weight:600}
+.lang:hover{color:var(--text);background:rgba(255,255,255,.05)}
+@media (min-width:900px){.lang{margin-left:0}}
+@media (min-width:900px) and (max-width:1139px){
+  .brand{flex:none}
+  .lang{margin-right:0}
+  .nav a[href$="media-kit/"]{display:none}
+}
+@media (max-width:480px){.cta-row .btn{white-space:normal;text-align:center;min-width:0;padding-inline:16px}}
